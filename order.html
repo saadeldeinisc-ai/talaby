@@ -211,9 +211,15 @@
       <div class="wh-name" id="whNameLbl">جاري التحميل...</div>
       <div class="ph-sub" id="phInfoLbl" onclick="openEditProfile()" style="cursor:pointer;">🏥 ... ✏️</div>
     </div>
-    <div class="bal-pill" onclick="switchTab('account')" style="cursor:pointer;">
-      <div class="bl">رصيد الصيدلية</div>
-      <div class="bv" id="topBalLbl">0 ل.س</div>
+    <div style="display:flex;align-items:center;gap:7px;flex-shrink:0;">
+      <button onclick="openNotifsModal()" style="position:relative;border:1px solid rgba(56,189,248,0.45);background:rgba(255,255,255,0.12);color:#fff;width:40px;height:40px;border-radius:12px;font-size:19px;cursor:pointer;display:flex;align-items:center;justify-content:center;" title="الإشعارات والعروض">
+        🔔
+        <span id="notifBellBadge" style="display:none;position:absolute;top:-4px;left:-4px;background:#dc2626;color:#fff;font-size:10px;font-weight:900;padding:1px 5px;border-radius:99px;border:1.5px solid #0f172a;">0</span>
+      </button>
+      <div class="bal-pill" onclick="switchTab('account')" style="cursor:pointer;">
+        <div class="bl">رصيد الصيدلية</div>
+        <div class="bv" id="topBalLbl">0 ل.س</div>
+      </div>
     </div>
   </div>
 </header>
@@ -292,6 +298,28 @@
     <span class="ico">💳</span><span>رصيدي وطلبياتي</span>
   </button>
 </nav>
+
+
+<!-- إشعار منبثق فوري للعرض الجديد -->
+<div class="setup-overlay hidden" id="notifPopupOverlay" style="z-index:980;background:rgba(15,23,42,0.72);">
+  <div class="setup-card" style="text-align:center;">
+    <div id="npBadge" style="display:inline-block;padding:3px 12px;border-radius:99px;font-size:12px;font-weight:900;margin-bottom:8px;"></div>
+    <h2 id="npTitle" style="margin-bottom:8px;"></h2>
+    <div id="npBody" style="font-size:14px;line-height:1.7;color:#334155;white-space:pre-wrap;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-bottom:14px;text-align:right;"></div>
+    <button class="btn btn-green" style="width:100%;padding:12px;" onclick="markPopupNotifRead()">✔ تمت القراءة</button>
+  </div>
+</div>
+
+<!-- نافذة قائمة كافة الإشعارات والعروض -->
+<div class="setup-overlay hidden" id="notifsListOverlay" style="z-index:970;background:rgba(15,23,42,0.72);align-items:flex-end;padding:0;">
+  <div style="width:100%;max-width:560px;max-height:82vh;background:#f1f5f9;border-radius:20px 20px 0 0;padding:16px;display:flex;flex-direction:column;gap:10px;overflow:hidden;">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <b style="font-size:16px;color:#0f172a;">🔔 الإشعارات والعروض الخاصة</b>
+      <button class="btn btn-slate" style="padding:6px 12px;font-size:12px;" onclick="document.getElementById('notifsListOverlay').classList.add('hidden')">إغلاق</button>
+    </div>
+    <div id="notifsListBody" style="overflow:auto;display:flex;flex-direction:column;gap:8px;padding-bottom:8px;"></div>
+  </div>
+</div>
 
 <div class="toast" id="toast"></div>
 
@@ -618,6 +646,96 @@ if (profile && profile.pharmacy_name) {
   updateHeaderProfile();
   loadCatalog(true);
 }
+
+let seenNotifIds = new Set(JSON.parse(localStorage.getItem("ISC_PHARM_SEEN_NOTIFS") || "[]"));
+let currentPopupNotifId = "";
+
+function notifTypeMeta(t) {
+  if (t === "new_stock") return { lbl: "🆕 وصول بضاعة جديدة", bg: "#dbeafe", col: "#1e40af" };
+  if (t === "alert") return { lbl: "📢 تنبيه هام", bg: "#fef3c7", col: "#92400e" };
+  return { lbl: "🎁 عرض خاص", bg: "#dcfce7", col: "#166534" };
+}
+
+function saveSeenNotifs() {
+  try { localStorage.setItem("ISC_PHARM_SEEN_NOTIFS", JSON.stringify([...seenNotifIds])); } catch (e) {}
+}
+
+function renderPharmacyNotifications(showPopupIfUnread = true) {
+  const list = catalog.notifications || [];
+  const unread = list.filter(n => !seenNotifIds.has(String(n.notif_id)));
+  const badge = document.getElementById("notifBellBadge");
+  if (badge) {
+    badge.textContent = fmtInt(unread.length);
+    badge.style.display = unread.length > 0 ? "inline-block" : "none";
+  }
+
+  // Show latest announcement banner at top if exists
+  const banner = document.getElementById("dailyMsgBanner");
+  if (banner) {
+    if (list.length > 0) {
+      const m = notifTypeMeta(list[0].type);
+      banner.innerHTML = `<div onclick="openNotifsModal()" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:6px;">
+        <span>${m.lbl}: <b>${esc(list[0].title || list[0].body.slice(0, 50))}</b></span>
+        <span style="font-size:11px;text-decoration:underline;">عرض الكل</span>
+      </div>`;
+      banner.style.display = "block";
+    } else {
+      banner.style.display = "none";
+    }
+  }
+
+  // Instant popup for newest unread notification
+  if (showPopupIfUnread && unread.length > 0) {
+    const latest = unread[0];
+    currentPopupNotifId = String(latest.notif_id);
+    const meta = notifTypeMeta(latest.type);
+    const bEl = document.getElementById("npBadge");
+    bEl.textContent = meta.lbl;
+    bEl.style.background = meta.bg;
+    bEl.style.color = meta.col;
+    document.getElementById("npTitle").textContent = latest.title || meta.lbl;
+    document.getElementById("npBody").textContent = latest.body || "";
+    document.getElementById("notifPopupOverlay").classList.remove("hidden");
+  }
+}
+
+function markPopupNotifRead() {
+  if (currentPopupNotifId) {
+    seenNotifIds.add(currentPopupNotifId);
+    saveSeenNotifs();
+  }
+  document.getElementById("notifPopupOverlay").classList.add("hidden");
+  renderPharmacyNotifications(false);
+}
+
+function openNotifsModal() {
+  const list = catalog.notifications || [];
+  list.forEach(n => seenNotifIds.add(String(n.notif_id)));
+  saveSeenNotifs();
+  renderPharmacyNotifications(false);
+
+  document.getElementById("notifsListBody").innerHTML = list.length > 0
+    ? list.map(n => {
+        const meta = notifTypeMeta(n.type);
+        return `<div style="background:#fff;border:1px solid #cbd5e1;border-radius:14px;padding:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="background:${meta.bg};color:${meta.col};padding:2px 9px;border-radius:99px;font-size:11px;font-weight:900;">${meta.lbl}</span>
+            <span style="font-size:10.5px;color:#64748b;direction:ltr;">${esc(String(n.created_at || '').slice(0, 16))}</span>
+          </div>
+          ${n.title ? `<div style="font-size:14px;font-weight:900;color:#0f172a;margin-bottom:4px;">${esc(n.title)}</div>` : ''}
+          <div style="font-size:13px;color:#334155;line-height:1.6;white-space:pre-wrap;">${esc(n.body)}</div>
+        </div>`;
+      }).join("")
+    : `<div style="text-align:center;color:#64748b;padding:28px;background:#fff;border-radius:14px;font-weight:700;">لا توجد إشعارات أو عروض حالياً</div>`;
+  document.getElementById("notifsListOverlay").classList.remove("hidden");
+}
+
+const _origRenderAllOrder = renderAll;
+renderAll = function() {
+  _origRenderAllOrder();
+  renderPharmacyNotifications(true);
+};
+
 </script>
 </body>
 </html>
