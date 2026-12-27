@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f172a">
+<title>بوابة الصيدلي للطلبات المباشرة</title>
+<style>
+  :root {
+    --navy: #0f172a;
+    --blue: #0284c7;
+    --green: #059669;
+    --amber: #d97706;
+    --red: #dc2626;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    background: var(--bg); color: var(--text); direction: rtl;
+    padding-bottom: 78px;
+  }
+
+  /* شاشة تسجيل بيانات الصيدلية (مرة واحدة) */
+  .setup-overlay {
+    position: fixed; inset: 0; z-index: 999;
+    background: linear-gradient(145deg, #0f172a 0%, #1e3a8a 100%);
+    display: flex; align-items: center; justify-content: center; padding: 18px;
+  }
+  .setup-overlay.hidden { display: none; }
+  .setup-card {
+    width: 100%; max-width: 400px; background: #fff; border-radius: 20px;
+    padding: 24px 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+  }
+  .setup-card h2 { margin: 0 0 6px 0; font-size: 19px; font-weight: 900; color: var(--navy); text-align: center; }
+  .setup-card p { margin: 0 0 16px 0; font-size: 12.5px; color: var(--muted); text-align: center; }
+  .fld-lbl { display: block; font-size: 12px; font-weight: 800; color: #334155; margin: 9px 0 4px 0; }
+  .inp {
+    width: 100%; padding: 11px 12px; border: 1.5px solid #cbd5e1; border-radius: 11px;
+    font-family: inherit; font-size: 14px; font-weight: 600; background: #fff; color: var(--navy);
+  }
+  .inp:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(2,132,199,0.15); }
+
+  /* الترويسة العلوية */
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: #fff; padding: 12px 14px 10px 14px;
+    box-shadow: 0 4px 14px rgba(15,23,42,0.18);
+  }
+  .tb-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .wh-name { font-size: 16px; font-weight: 900; color: #fff; }
+  .ph-sub { font-size: 11.5px; color: #38bdf8; font-weight: 700; margin-top: 2px; }
+  .bal-pill {
+    background: rgba(255,255,255,0.12); border: 1px solid rgba(56,189,248,0.4);
+    border-radius: 12px; padding: 5px 10px; text-align: center; flex-shrink: 0;
+  }
+  .bal-pill .bl { font-size: 10px; color: #cbd5e1; font-weight: 700; }
+  .bal-pill .bv { font-size: 13.5px; font-weight: 900; color: #fde047; font-variant-numeric: tabular-nums; }
+
+  .msg-banner {
+    background: #fefce8; border-bottom: 1px solid #fde047; color: #854d0e;
+    padding: 7px 14px; font-size: 12px; font-weight: 800; display: none;
+  }
+
+  .container { padding: 12px 12px 16px 12px; max-width: 720px; margin: 0 auto; }
+
+  /* شبكة بطاقات الشركات */
+  .comp-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+  }
+  .comp-card {
+    background: var(--card); border: 1.5px solid var(--border); border-radius: 16px;
+    padding: 16px 12px; text-align: center; cursor: pointer;
+    box-shadow: 0 2px 8px rgba(15,23,42,0.05); transition: transform 0.14s ease, border-color 0.14s ease;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  }
+  .comp-card:active { transform: scale(0.97); border-color: var(--blue); }
+  .comp-icon {
+    width: 48px; height: 48px; border-radius: 14px;
+    background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+    color: #0369a1; display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 900;
+  }
+  .comp-title { font-size: 14.5px; font-weight: 900; color: var(--navy); line-height: 1.3; }
+  .comp-cnt {
+    font-size: 11.5px; font-weight: 800; color: var(--blue);
+    background: #f0f9ff; padding: 2px 10px; border-radius: 99px;
+  }
+
+  /* بطاقة الصنف */
+  .prod-list { display: flex; flex-direction: column; gap: 9px; }
+  .prod-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 10px; display: flex; gap: 10px; align-items: center;
+    box-shadow: 0 2px 6px rgba(15,23,42,0.04);
+  }
+  .prod-img {
+    width: 62px; height: 62px; border-radius: 11px; border: 1px solid #e2e8f0;
+    background: #f8fafc; display: flex; align-items: center; justify-content: center;
+    overflow: hidden; flex-shrink: 0; font-size: 24px;
+  }
+  .prod-img img { width: 100%; height: 100%; object-fit: cover; }
+  .prod-info { flex: 1; min-width: 0; }
+  .prod-name { font-size: 13.5px; font-weight: 900; color: var(--navy); line-height: 1.3; }
+  .prod-prices { font-size: 12px; color: #334155; font-weight: 700; margin-top: 3px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .offer-tag {
+    display: inline-block; background: #eef2ff; color: #4f46e5;
+    padding: 1px 7px; border-radius: 99px; font-size: 11px; font-weight: 900; margin-top: 3px;
+  }
+  .qty-ctrl {
+    display: flex; align-items: center; gap: 5px; flex-shrink: 0;
+  }
+  .q-btn {
+    width: 34px; height: 34px; border: none; border-radius: 10px;
+    font-size: 18px; font-weight: 900; cursor: pointer; color: #fff;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .q-plus { background: var(--green); }
+  .q-minus { background: #cbd5e1; color: var(--navy); }
+  .q-val {
+    min-width: 32px; text-align: center; font-size: 15px; font-weight: 900;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .btn {
+    border: none; border-radius: 12px; padding: 11px 16px; font-family: inherit;
+    font-size: 14px; font-weight: 800; color: #fff; cursor: pointer;
+  }
+  .btn-blue { background: var(--blue); }
+  .btn-green { background: var(--green); }
+  .btn-slate { background: #475569; }
+  .btn-red { background: var(--red); }
+
+  /* شريط التنقل السفلي */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
+    background: #fff; border-top: 1.5px solid #e2e8f0;
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    padding: 6px 4px; box-shadow: 0 -4px 16px rgba(15,23,42,0.08);
+  }
+  .bnav-btn {
+    border: none; background: transparent; font-family: inherit;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    font-size: 11.5px; font-weight: 800; color: var(--muted); cursor: pointer; padding: 4px;
+    position: relative;
+  }
+  .bnav-btn.active { color: var(--blue); }
+  .bnav-btn .ico { font-size: 20px; line-height: 1; }
+  .cart-dot {
+    position: absolute; top: 0; left: 26%; background: var(--red); color: #fff;
+    font-size: 10.5px; font-weight: 900; padding: 1px 6px; border-radius: 99px; display: none;
+  }
+
+  .toast {
+    position: fixed; top: 72px; left: 50%; transform: translateX(-50%);
+    background: var(--navy); color: #fff; padding: 9px 18px; border-radius: 99px;
+    font-size: 12.5px; font-weight: 800; z-index: 300; display: none;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.25); white-space: nowrap;
+  }
+</style>
+</head>
+<body>
+
+<!-- شاشة تسجيل بيانات الصيدلية (تظهر أول مرة فقط) -->
+<div class="setup-overlay" id="setupOverlay">
+  <div class="setup-card">
+    <div style="width:62px;height:62px;margin:0 auto 10px auto;border-radius:16px;background:linear-gradient(135deg,#0f172a,#0284c7);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;letter-spacing:1.5px;">ISC</div>
+    <h2>بوابة الصيدلي للطلبات</h2>
+    <p>أدخل بيانات صيدليتك مرة واحدة لتصفح الشركات والأصناف وإرسال طلبياتك مباشرة</p>
+
+    <label class="fld-lbl">اسم الصيدلية (إلزامي):</label>
+    <input id="inPharmName" class="inp" placeholder="مثال: صيدلية الأمل">
+
+    <label class="fld-lbl">المنطقة (إلزامي):</label>
+    <input id="inRegion" class="inp" placeholder="مثال: المزة / الميدان">
+
+    <label class="fld-lbl">العنوان التفصيلي:</label>
+    <input id="inAddress" class="inp" placeholder="الشارع / بالقرب من...">
+
+    <label class="fld-lbl">رقم الموبايل (إلزامي):</label>
+    <input id="inPhone" type="tel" dir="ltr" class="inp" style="text-align:right;" placeholder="09xxxxxxxx">
+
+    <div id="setupErr" style="color:#dc2626;font-size:12.5px;font-weight:800;min-height:18px;margin-top:8px;text-align:center;"></div>
+    <button class="btn btn-blue" style="width:100%;margin-top:8px;padding:13px;" onclick="savePharmacyProfile()">دخول إلى الكتالوج</button>
+  </div>
+</div>
+
+<!-- الترويسة العلوية -->
+<header class="topbar">
+  <div class="tb-row">
+    <div style="min-width:0;">
+      <div class="wh-name" id="whNameLbl">جاري التحميل...</div>
+      <div class="ph-sub" id="phInfoLbl" onclick="openEditProfile()" style="cursor:pointer;">🏥 ... ✏️</div>
+    </div>
+    <div class="bal-pill" onclick="switchTab('account')" style="cursor:pointer;">
+      <div class="bl">رصيد الصيدلية</div>
+      <div class="bv" id="topBalLbl">0 ل.س</div>
+    </div>
+  </div>
+</header>
+<div class="msg-banner" id="dailyMsgBanner"></div>
+
+<main class="container">
+  <!-- التبويب 1: الشركات والأصناف -->
+  <section id="tab_catalog">
+    <!-- عرض الشركات -->
+    <div id="companiesView">
+      <div style="display:flex;gap:8px;margin-bottom:10px;">
+        <input id="globalSearchInp" class="inp" style="padding:9px 12px;font-size:13.5px;" placeholder="🔍 ابحث عن أي صنف أو شركة..." oninput="onGlobalSearch()">
+        <button class="btn btn-slate" style="padding:9px 12px;font-size:13px;" onclick="loadCatalog(false)">🔄</button>
+      </div>
+      <div id="globalSearchResults" class="prod-list" style="display:none;margin-bottom:12px;"></div>
+      <div id="companiesHeaderLbl" style="font-size:13px;font-weight:900;color:#475569;margin-bottom:8px;">🏭 اختر الشركة لعرض أصنافها:</div>
+      <div class="comp-grid" id="companiesGrid"></div>
+    </div>
+
+    <!-- عرض أصناف شركة محددة -->
+    <div id="companyProductsView" style="display:none;">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+        <button class="btn btn-slate" style="padding:8px 12px;font-size:12.5px;" onclick="backToCompanies()">◀ الشركات</button>
+        <div id="activeCompTitle" style="font-size:15.5px;font-weight:900;color:var(--navy);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></div>
+      </div>
+      <input id="compSearchInp" class="inp" style="padding:9px 12px;font-size:13.5px;margin-bottom:10px;" placeholder="🔍 بحث داخل أصناف هذه الشركة..." oninput="renderActiveCompanyProducts()">
+      <div class="prod-list" id="companyProductsList"></div>
+    </div>
+  </section>
+
+  <!-- التبويب 2: سلة الطلبية -->
+  <section id="tab_cart" style="display:none;">
+    <div style="font-size:15.5px;font-weight:900;color:var(--navy);margin-bottom:10px;">🛒 سلة الطلبية الحالية</div>
+    <div class="prod-list" id="cartList"></div>
+
+    <div id="cartSummaryBox" style="display:none;background:#fff;border:1.5px solid #cbd5e1;border-radius:14px;padding:12px;margin-top:12px;">
+      <div style="display:flex;justify-content:space-between;font-size:15px;font-weight:900;color:#059669;margin-bottom:6px;">
+        <span>إجمالي الطلبية (ل.س جديدة):</span>
+        <span id="cartTotalLbl">0 ل.س</span>
+      </div>
+      <div style="font-size:11.5px;color:#64748b;font-weight:700;margin-bottom:10px;">
+        المعادل بالليرة القديمة: <b id="cartOldEquivLbl">0 ل.س قديمة</b>
+      </div>
+      <input id="orderNotesInp" class="inp" style="margin-bottom:10px;font-size:13px;" placeholder="ملاحظات إضافية للمستودع (اختياري)...">
+      <button class="btn btn-green" id="btnSubmitOrder" style="width:100%;padding:13px;font-size:15px;" onclick="submitPharmacyOrder()">📤 إرسال الطلبية للمستودع</button>
+    </div>
+  </section>
+
+  <!-- التبويب 3: رصيدي وطلبياتي -->
+  <section id="tab_account" style="display:none;">
+    <div style="background:linear-gradient(135deg,#0f172a,#1e3a8a);color:#fff;border-radius:16px;padding:16px;margin-bottom:12px;">
+      <div style="font-size:12px;color:#bae6fd;font-weight:700;">الرصيد الحالي على الصيدلية</div>
+      <div style="font-size:24px;font-weight:900;color:#fde047;margin:4px 0;" id="accBalLbl">0 ل.س</div>
+      <div style="font-size:12px;color:#e2e8f0;" id="accRepLbl">المندوب المسؤول: —</div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <b style="font-size:14px;color:var(--navy);">📋 طلبياتي السابقة</b>
+      <button class="btn btn-slate" style="padding:5px 10px;font-size:11.5px;" onclick="openEditProfile()">✏️ تعديل بيانات الصيدلية</button>
+    </div>
+    <div class="prod-list" id="myOrdersList"></div>
+    <div style="text-align:center;margin-top:18px;font-size:10px;color:#94a3b8;">شركة ISC للحلول البرمجية</div>
+  </section>
+</main>
+
+<!-- شريط التنقل السفلي -->
+<nav class="bottom-nav">
+  <button class="bnav-btn active" id="bn_catalog" onclick="switchTab('catalog')">
+    <span class="ico">🏭</span><span>الشركات</span>
+  </button>
+  <button class="bnav-btn" id="bn_cart" onclick="switchTab('cart')">
+    <span class="ico">🛒</span><span>السلة</span>
+    <span class="cart-dot" id="cartDot">0</span>
+  </button>
+  <button class="bnav-btn" id="bn_account" onclick="switchTab('account')">
+    <span class="ico">💳</span><span>رصيدي وطلبياتي</span>
+  </button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbxXX-qw_H4-hb4zmgDQ5uca_r2JXRA0z-w-ft6g59msv8DYcDo1LIzjtihgG-keDBy_/exec";
+let profile = JSON.parse(localStorage.getItem("ISC_PHARM_PROFILE") || "null");
+let catalog = { warehouse_name: "شركة ISC التجارية", daily_message: "", companies: [], products: [], balance: 0, rep_name: "", orders: [] };
+let cart = {}; // key: item_name -> { company_name, item_name, net_price, public_price, qty }
+let activeCompany = "";
+
+function normAr(s) {
+  return String(s || "").replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/[\u064B-\u065F\u0670]/g, "").replace(/\s+/g, " ").trim();
+}
+function fmtInt(n) { return String(Math.round(Number(n || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+function esc(s) { return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.style.display = "block";
+  clearTimeout(window._t); window._t = setTimeout(() => t.style.display = "none", 2600);
+}
+
+// تحويل الأرقام العربية إلى إنكليزية دائماً
+document.addEventListener("input", (e) => {
+  if (e.target && e.target.tagName === "INPUT" && /[٠-٩۰-۹]/.test(e.target.value)) {
+    e.target.value = e.target.value
+      .replace(/[٠-٩]/g, d => "0123456789"["٠١٢٣٤٥٦٧٨٩".indexOf(d)])
+      .replace(/[۰-۹]/g, d => "0123456789"["۰۱۲۳۴۵۶۷۸۹".indexOf(d)]);
+  }
+});
+
+function openEditProfile() {
+  if (profile) {
+    document.getElementById("inPharmName").value = profile.pharmacy_name || "";
+    document.getElementById("inRegion").value = profile.region_name || "";
+    document.getElementById("inAddress").value = profile.address || "";
+    document.getElementById("inPhone").value = profile.phone || "";
+  }
+  document.getElementById("setupOverlay").classList.remove("hidden");
+}
+
+function savePharmacyProfile() {
+  const pharmacy_name = document.getElementById("inPharmName").value.trim();
+  const region_name = document.getElementById("inRegion").value.trim();
+  const address = document.getElementById("inAddress").value.trim();
+  const phone = document.getElementById("inPhone").value.trim();
+  const err = document.getElementById("setupErr");
+  if (!pharmacy_name || !region_name || !phone) {
+    err.textContent = "يرجى إدخال اسم الصيدلية والمنطقة ورقم الموبايل";
+    return;
+  }
+  err.textContent = "";
+  profile = { pharmacy_name, region_name, address, phone };
+  localStorage.setItem("ISC_PHARM_PROFILE", JSON.stringify(profile));
+  document.getElementById("setupOverlay").classList.add("hidden");
+  updateHeaderProfile();
+  loadCatalog(false);
+}
+
+function updateHeaderProfile() {
+  if (!profile) return;
+  document.getElementById("phInfoLbl").textContent = `🏥 ${profile.pharmacy_name} — ${profile.region_name} ✏️`;
+}
+
+async function loadCatalog(silent = true) {
+  if (!silent) showToast("⏳ جاري تحديث الشركات والأسعار...");
+  try {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "pharmacy_get_catalog",
+        pharmacy_name: profile ? profile.pharmacy_name : "",
+        phone: profile ? profile.phone : ""
+      })
+    });
+    const data = await res.json();
+    if (data.ok) {
+      catalog = data;
+      renderAll();
+      if (!silent) showToast("✅ تم التحديث بنجاح");
+    } else {
+      showToast(data.message || "تعذر تحميل الكتالوج");
+    }
+  } catch (e) {
+    showToast("تأكد من اتصال الإنترنت");
+  }
+}
+
+function renderAll() {
+  document.getElementById("whNameLbl").textContent = catalog.warehouse_name || "شركة ISC التجارية";
+  const balTxt = fmtInt(catalog.balance || 0) + " ل.س";
+  document.getElementById("topBalLbl").textContent = balTxt;
+  document.getElementById("accBalLbl").textContent = balTxt;
+  document.getElementById("accRepLbl").textContent = "المندوب المسؤول: " + (catalog.rep_name || "الإدارة المباشرة");
+
+  const msgEl = document.getElementById("dailyMsgBanner");
+  if (catalog.daily_message) {
+    msgEl.textContent = "📢 " + catalog.daily_message;
+    msgEl.style.display = "block";
+  } else {
+    msgEl.style.display = "none";
+  }
+
+  renderCompaniesGrid();
+  if (activeCompany) renderActiveCompanyProducts();
+  renderCart();
+  renderMyOrders();
+}
+
+function renderCompaniesGrid() {
+  const comps = catalog.companies || [];
+  document.getElementById("companiesGrid").innerHTML = comps.length > 0
+    ? comps.map(c => `
+      <div class="comp-card" onclick="openCompany('${esc(c.name)}')">
+        <div class="comp-icon">🏢</div>
+        <div class="comp-title">${esc(c.name)}</div>
+        <div class="comp-cnt">${fmtInt(c.count)} صنف</div>
+      </div>`).join("")
+    : `<div style="grid-column:span 2;text-align:center;color:#64748b;padding:24px;font-weight:700;">لا توجد شركات مفعّلة حالياً</div>`;
+}
+
+function openCompany(name) {
+  activeCompany = name;
+  document.getElementById("activeCompTitle").textContent = name;
+  document.getElementById("compSearchInp").value = "";
+  document.getElementById("companiesView").style.display = "none";
+  document.getElementById("companyProductsView").style.display = "block";
+  renderActiveCompanyProducts();
+  window.scrollTo(0, 0);
+}
+
+function backToCompanies() {
+  activeCompany = "";
+  document.getElementById("companyProductsView").style.display = "none";
+  document.getElementById("companiesView").style.display = "block";
+}
+
+function productCardHtml(p) {
+  const curQty = cart[p.item_name] ? cart[p.item_name].qty : 0;
+  const imgHtml = p.image_url ? `<img src="${esc(p.image_url)}" alt="">` : "📦";
+  const inStock = Number(p.stock_qty || 0) > 0;
+  return `<div class="prod-card">
+    <div class="prod-img">${imgHtml}</div>
+    <div class="prod-info">
+      <div class="prod-name">${esc(p.item_name)}</div>
+      <div class="prod-prices">
+        <span style="color:#0284c7;">نت: <b>${fmtInt(p.net_price)}</b></span>
+        <span>عموم: <b>${fmtInt(p.public_price)}</b></span>
+        <span style="color:${inStock ? '#059669' : '#dc2626'};">${inStock ? 'متوفر' : 'غير متوفر'}</span>
+      </div>
+      ${p.offer_text ? `<span class="offer-tag">🎁 عرض: ${esc(p.offer_text)}</span>` : ""}
+    </div>
+    <div class="qty-ctrl">
+      <button class="q-btn q-plus" onclick="changeCartQty('${esc(p.item_name)}', 1)">+</button>
+      <div class="q-val">${fmtInt(curQty)}</div>
+      <button class="q-btn q-minus" onclick="changeCartQty('${esc(p.item_name)}', -1)">−</button>
+    </div>
+  </div>`;
+}
+
+function renderActiveCompanyProducts() {
+  const q = normAr(document.getElementById("compSearchInp")?.value || "");
+  const list = (catalog.products || []).filter(p =>
+    normAr(p.company_name) === normAr(activeCompany) &&
+    (!q || normAr(p.item_name + " " + p.offer_text).includes(q))
+  );
+  document.getElementById("companyProductsList").innerHTML = list.length > 0
+    ? list.map(productCardHtml).join("")
+    : `<div style="text-align:center;color:#64748b;padding:24px;font-weight:700;">لا توجد أصناف مطابقة</div>`;
+}
+
+function onGlobalSearch() {
+  const q = normAr(document.getElementById("globalSearchInp")?.value || "");
+  const resBox = document.getElementById("globalSearchResults");
+  const grid = document.getElementById("companiesGrid");
+  const hdr = document.getElementById("companiesHeaderLbl");
+  if (!q) {
+    resBox.style.display = "none";
+    grid.style.display = "grid";
+    hdr.style.display = "block";
+    return;
+  }
+  const matches = (catalog.products || []).filter(p => normAr(p.item_name + " " + p.company_name + " " + p.offer_text).includes(q)).slice(0, 30);
+  resBox.innerHTML = matches.length > 0
+    ? matches.map(productCardHtml).join("")
+    : `<div style="text-align:center;color:#64748b;padding:18px;font-weight:700;">لا توجد نتائج للبحث</div>`;
+  resBox.style.display = "flex";
+  grid.style.display = "none";
+  hdr.style.display = "none";
+}
+
+function changeCartQty(itemName, delta) {
+  const p = (catalog.products || []).find(x => x.item_name === itemName);
+  if (!p) return;
+  const cur = cart[itemName] ? cart[itemName].qty : 0;
+  const next = Math.max(0, cur + delta);
+  if (next === 0) delete cart[itemName];
+  else cart[itemName] = { company_name: p.company_name, item_name: p.item_name, net_price: p.net_price, public_price: p.public_price, qty: next };
+
+  updateCartBadge();
+  if (activeCompany) renderActiveCompanyProducts();
+  if (document.getElementById("globalSearchInp").value.trim()) onGlobalSearch();
+  renderCart();
+}
+
+function updateCartBadge() {
+  const count = Object.keys(cart).length;
+  const dot = document.getElementById("cartDot");
+  dot.textContent = fmtInt(count);
+  dot.style.display = count > 0 ? "inline-block" : "none";
+}
+
+function renderCart() {
+  const items = Object.values(cart);
+  const box = document.getElementById("cartSummaryBox");
+  const listEl = document.getElementById("cartList");
+  if (items.length === 0) {
+    listEl.innerHTML = `<div style="text-align:center;color:#64748b;padding:34px 12px;font-weight:700;background:#fff;border-radius:14px;">السلة فارغة — اختر شركة وأضف الأصناف المطلوبة</div>`;
+    box.style.display = "none";
+    return;
+  }
+  let tot = 0;
+  listEl.innerHTML = items.map(it => {
+    const val = it.qty * it.net_price;
+    tot += val;
+    return `<div class="prod-card">
+      <div class="prod-info">
+        <div class="prod-name">${esc(it.item_name)}</div>
+        <div class="prod-prices">
+          <span>${esc(it.company_name)}</span>
+          <span style="color:#0284c7;">نت: ${fmtInt(it.net_price)}</span>
+          <span style="color:#059669;font-weight:900;">المجموع: ${fmtInt(val)}</span>
+        </div>
+      </div>
+      <div class="qty-ctrl">
+        <button class="q-btn q-plus" onclick="changeCartQty('${esc(it.item_name)}', 1)">+</button>
+        <div class="q-val">${fmtInt(it.qty)}</div>
+        <button class="q-btn q-minus" onclick="changeCartQty('${esc(it.item_name)}', -1)">−</button>
+      </div>
+    </div>`;
+  }).join("");
+  document.getElementById("cartTotalLbl").textContent = fmtInt(tot) + " ل.س";
+  document.getElementById("cartOldEquivLbl").textContent = fmtInt(tot * 100) + " ل.س قديمة";
+  box.style.display = "block";
+}
+
+async function submitPharmacyOrder() {
+  const items = Object.values(cart);
+  if (items.length === 0) return;
+  if (!profile || !profile.pharmacy_name) { openEditProfile(); return; }
+  const btn = document.getElementById("btnSubmitOrder");
+  btn.disabled = true;
+  btn.textContent = "⏳ جاري إرسال الطلبية...";
+  try {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "pharmacy_submit_order",
+        pharmacy_name: profile.pharmacy_name,
+        region_name: profile.region_name,
+        address: profile.address,
+        phone: profile.phone,
+        notes: document.getElementById("orderNotesInp").value.trim(),
+        lines: items
+      })
+    });
+    const data = await res.json();
+    if (data.ok) {
+      cart = {};
+      document.getElementById("orderNotesInp").value = "";
+      updateCartBadge();
+      showToast(`✅ تم إرسال الطلبية #${data.order_id} بنجاح!`);
+      await loadCatalog(true);
+      switchTab("account");
+    } else {
+      alert(data.message || "تعذر إرسال الطلبية");
+    }
+  } catch (e) {
+    alert("تعذر الاتصال بالسيرفر، تأكد من الإنترنت");
+  }
+  btn.disabled = false;
+  btn.textContent = "📤 إرسال الطلبية للمستودع";
+}
+
+function renderMyOrders() {
+  const ords = catalog.orders || [];
+  document.getElementById("myOrdersList").innerHTML = ords.length > 0
+    ? ords.map(o => `<div class="prod-card" style="flex-direction:column;align-items:stretch;gap:5px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <b style="color:#0284c7;">طلبية #${fmtInt(o.order_id)}</b>
+          <span style="font-size:11px;color:#64748b;direction:ltr;">${esc(String(o.created_at || '').slice(0, 16).replace('T', ' '))}</span>
+        </div>
+        <div style="font-size:12px;white-space:pre-wrap;color:#334155;">${esc(o.items_text)}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px dashed #e2e8f0;padding-top:5px;">
+          <b style="color:#059669;">القيمة: ${fmtInt(o.total_amount)} ل.س</b>
+          <span style="font-size:11px;font-weight:800;color:${o.is_printed ? '#059669' : '#d97706'};">${o.is_printed ? '✓ تم التحضير' : '⏳ قيد المراجعة'}</span>
+        </div>
+      </div>`).join("")
+    : `<div style="text-align:center;color:#64748b;padding:24px;background:#fff;border-radius:14px;font-weight:700;">لا توجد طلبيات سابقة بعد</div>`;
+}
+
+function switchTab(t) {
+  ["catalog", "cart", "account"].forEach(k => {
+    document.getElementById("tab_" + k).style.display = (k === t) ? "block" : "none";
+    document.getElementById("bn_" + k).classList.toggle("active", k === t);
+  });
+  if (t === "cart") renderCart();
+  if (t === "account") loadCatalog(true);
+  window.scrollTo(0, 0);
+}
+
+// التشغيل الأولي
+if (profile && profile.pharmacy_name) {
+  document.getElementById("setupOverlay").classList.add("hidden");
+  updateHeaderProfile();
+  loadCatalog(true);
+}
+</script>
+</body>
+</html>
