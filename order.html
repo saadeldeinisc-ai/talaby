@@ -192,6 +192,18 @@
   </div>
 </div>
 
+
+<!-- شاشة حالة الحساب (بانتظار الموافقة أو محظور) -->
+<div class="setup-overlay hidden" id="statusOverlay" style="z-index:990;">
+  <div class="setup-card" style="text-align:center;">
+    <div id="stIco" style="font-size:48px;margin-bottom:8px;">⏳</div>
+    <h2 id="stTitle">بانتظار موافقة الإدارة</h2>
+    <p id="stMsg" style="font-size:13.5px;line-height:1.7;color:#334155;"></p>
+    <button class="btn btn-blue" style="width:100%;margin-top:8px;" onclick="loadCatalog(false)">🔄 تحديث الحالة</button>
+    <button class="btn btn-slate" style="width:100%;margin-top:8px;" onclick="document.getElementById('statusOverlay').classList.add('hidden');openEditProfile()">✏️ تعديل بيانات الصيدلية</button>
+  </div>
+</div>
+
 <!-- الترويسة العلوية -->
 <header class="topbar">
   <div class="tb-row">
@@ -352,14 +364,22 @@ async function loadCatalog(silent = true) {
       body: JSON.stringify({
         action: "pharmacy_get_catalog",
         pharmacy_name: profile ? profile.pharmacy_name : "",
+        region_name: profile ? profile.region_name : "",
+        address: profile ? profile.address : "",
         phone: profile ? profile.phone : ""
       })
     });
     const data = await res.json();
     if (data.ok) {
+      document.getElementById("statusOverlay").classList.add("hidden");
       catalog = data;
       renderAll();
       if (!silent) showToast("✅ تم التحديث بنجاح");
+    } else if (data.code === "PENDING" || data.code === "BLOCKED") {
+      document.getElementById("stIco").textContent = data.code === "BLOCKED" ? "🚫" : "⏳";
+      document.getElementById("stTitle").textContent = data.code === "BLOCKED" ? "الحساب موقوف / محظور" : "بانتظار موافقة الإدارة";
+      document.getElementById("stMsg").textContent = data.message || "";
+      document.getElementById("statusOverlay").classList.remove("hidden");
     } else {
       showToast(data.message || "تعذر تحميل الكتالوج");
     }
