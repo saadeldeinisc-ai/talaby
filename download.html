@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b1120">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+<title>مركز التحميل — شركة ISC التجارية</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh;
+    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    background: linear-gradient(145deg, #0b1120 0%, #172554 55%, #0f172a 100%);
+    color: #fff; direction: rtl;
+    display: flex; align-items: center; justify-content: center; padding: 18px;
+  }
+  .card {
+    width: 100%; max-width: 470px; background: rgba(19, 28, 49, 0.94);
+    border: 2px solid #d4af37; border-radius: 22px; padding: 24px 20px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.45); text-align: center;
+    position: relative; overflow: hidden;
+  }
+  .card::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+    background: linear-gradient(90deg, #b48a1e, #fde047, #38bdf8);
+  }
+  .logo-wrap {
+    width: 84px; height: 84px; margin: 0 auto 12px auto; border-radius: 20px;
+    background: #0b1120; border: 2px solid #d4af37;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+    font-size: 24px; font-weight: 900; color: #fff;
+    box-shadow: 0 8px 24px rgba(212,175,55,0.28);
+  }
+  .logo-wrap img { width: 100%; height: 100%; object-fit: contain; background: #fff; padding: 4px; }
+  h1 { margin: 0; font-size: 20px; font-weight: 900; color: #fff; }
+  .sub { margin: 4px 0 12px 0; font-size: 12.5px; color: #93c5fd; font-weight: 700; }
+  .ver-pill {
+    display: inline-block; background: rgba(212,175,55,0.18); border: 1px solid #d4af37;
+    color: #fde047; font-size: 12px; font-weight: 900; padding: 3px 12px; border-radius: 99px;
+    margin-bottom: 12px;
+  }
+  .device-pill {
+    display: inline-block; background: rgba(56,189,248,0.18); border: 1px solid #38bdf8;
+    color: #bae6fd; font-size: 11.5px; font-weight: 800; padding: 3px 10px; border-radius: 99px;
+    margin: 0 4px 12px 4px;
+  }
+  .notes-box {
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 13px; padding: 12px 14px; text-align: right; font-size: 12.5px;
+    line-height: 1.8; color: #e2e8f0; margin-bottom: 14px; white-space: pre-wrap;
+  }
+  .dl-btn {
+    display: block; width: 100%; text-decoration: none; border: none; border-radius: 13px;
+    padding: 13px; font-family: inherit; font-size: 14.5px; font-weight: 900; color: #fff;
+    cursor: pointer; margin-bottom: 9px; transition: transform 0.14s ease;
+  }
+  .dl-btn:active { transform: scale(0.98); }
+  .btn-apk { background: linear-gradient(135deg, #059669, #047857); box-shadow: 0 8px 20px rgba(5,150,105,0.35); }
+  .btn-web { background: linear-gradient(135deg, #0284c7, #0369a1); box-shadow: 0 8px 20px rgba(2,132,199,0.3); }
+  .btn-rep { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.22); font-size: 13px; padding: 10px; }
+  .guide-box {
+    background: rgba(15,23,42,0.75); border: 1px dashed rgba(212,175,55,0.45);
+    border-radius: 12px; padding: 10px 13px; text-align: right; font-size: 11.5px;
+    line-height: 1.8; color: #cbd5e1; margin-top: 10px;
+  }
+  .footer { margin-top: 14px; font-size: 10px; color: rgba(203,213,225,0.45); }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo-wrap" id="dlLogo">ISC</div>
+    <h1 id="dlWhName">بوابة الصيدلي للطلبات المباشرة</h1>
+    <div class="sub">العروض اللحظية • تتبع مراحل الطلبية • بطاقة الولاء الإلكترونية</div>
+    <div>
+      <span class="ver-pill" id="dlVerPill">الإصدار المعتمد: 7.0</span>
+      <span class="device-pill" id="dlDevicePill">جهازك: جاري التعرف...</span>
+    </div>
+
+    <div class="notes-box" id="dlNotesBox">• تتبع مراحل الطلبية لحظياً (موافقة ← تحضير ← جاري التوصيل مع الموزّع)
+• تصفح الشركات والعروض والاستثناءات المتغيرة لحظة بلحظة
+• حسومات خاصة وأكواد فورية وبطاقة الولاء بالختم الإلكتروني</div>
+
+    <a id="btnPharmApk" href="#" class="dl-btn btn-apk" style="display:none;">📥 تحميل تطبيق الصيدلي للأندرويد (APK)</a>
+    <a id="btnPharmWeb" href="./order.html" class="dl-btn btn-web">📱 فتح تطبيق الصيدلي مباشرة (آيفون / أندرويد)</a>
+    <a id="btnRepApk" href="#" class="dl-btn btn-rep" style="display:none;">🚚 تحميل تطبيق المندوبين للأندرويد (APK)</a>
+
+    <div class="guide-box" id="iosGuideBox">
+      <b>🍏 طريقة التثبيت على الآيفون (أيقونة تطبيق كامل):</b><br>
+      1. اضغط <b>«فتح تطبيق الصيدلي مباشرة»</b> باستخدام متصفح <b>Safari</b>.<br>
+      2. اضغط زر المشاركة بالأسفل <b>⬆️</b> ثم اختر <b>إضافة إلى الشاشة الرئيسية (Add to Home Screen)</b>.<br>
+      3. سيظهر التطبيق بأيقونة المستودع ويتحدث تلقائياً دون إعادة تثبيت!
+    </div>
+    <div class="guide-box" id="androidGuideBox">
+      <b>🤖 طريقة التثبيت على الأندرويد:</b><br>
+      اضغط <b>«تحميل تطبيق الصيدلي (APK)»</b> ثم افتح الملف المحمّل واضغط <b>تثبيت</b> (واسمح بالتثبيت من المتصفح إذا طُلب).
+    </div>
+
+    <div class="footer">شركة ISC للحلول البرمجية</div>
+  </div>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbxXX-qw_H4-hb4zmgDQ5uca_r2JXRA0z-w-ft6g59msv8DYcDo1LIzjtihgG-keDBy_/exec";
+const isIos = /iPad|iPhone|iPod/i.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const isAndroid = /Android/i.test(navigator.userAgent || "");
+
+(function detectDevice() {
+  const pill = document.getElementById("dlDevicePill");
+  if (isIos) {
+    pill.textContent = "🍏 جهاز آيفون / آيباد";
+    document.getElementById("androidGuideBox").style.display = "none";
+    document.getElementById("btnPharmWeb").textContent = "🍏 فتح وتثبيت تطبيق الصيدلي للآيفون";
+  } else if (isAndroid) {
+    pill.textContent = "🤖 جهاز أندرويد";
+    document.getElementById("iosGuideBox").style.display = "none";
+  } else {
+    pill.textContent = "💻 كمبيوتر / متصفح";
+  }
+})();
+
+(async function loadInfo() {
+  try {
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "get_download_info" })
+    });
+    const d = await res.json();
+    if (!d.ok) return;
+    if (d.warehouse_name) document.getElementById("dlWhName").textContent = d.warehouse_name + " — تطبيق الصيدلي";
+    if (d.warehouse_logo) document.getElementById("dlLogo").innerHTML = `<img src="${d.warehouse_logo}" alt="logo">`;
+    const u = d.app_update || {};
+    if (u.pharm_ver) document.getElementById("dlVerPill").textContent = "الإصدار المعتمد: " + u.pharm_ver;
+    if (u.pharm_notes) document.getElementById("dlNotesBox").textContent = u.pharm_notes;
+    if (!isIos && u.pharm_apk_url && String(u.pharm_apk_url).trim().startsWith("http")) {
+      const b = document.getElementById("btnPharmApk");
+      b.href = String(u.pharm_apk_url).trim();
+      b.style.display = "block";
+    }
+    if (!isIos && u.rep_apk_url && String(u.rep_apk_url).trim().startsWith("http")) {
+      const rb = document.getElementById("btnRepApk");
+      rb.href = String(u.rep_apk_url).trim();
+      rb.style.display = "block";
+    }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>

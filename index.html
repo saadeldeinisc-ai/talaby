@@ -1,0 +1,1764 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ISC الزيارات">
+<meta name="application-name" content="ISC الزيارات">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+<title>شركة ISC التجارية — الزيارات اليومية</title>
+<style>
+  :root {
+    --navy: #0f172a; --slate: #1e293b; --bg: #f1f5f9; --card: #ffffff;
+    --blue: #0284c7; --green: #059669; --teal: #0d9488; --indigo: #4f46e5;
+    --amber: #d97706; --red: #dc2626; --border: #cbd5e1; --text: #0f172a; --muted: #64748b;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Arial, sans-serif; background: var(--bg); color: var(--text); direction: rtl; }
+
+  .login-screen {
+    position: fixed; inset: 0; z-index: 999;
+    background: linear-gradient(145deg, #0f172a 0%, #1e293b 60%, #0f172a 100%);
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+  .login-screen.hidden { display: none; }
+  .login-box {
+    width: 100%; max-width: 390px; background: #fff; border-radius: 18px;
+    padding: 24px 20px; box-shadow: 0 18px 45px rgba(0,0,0,0.45); text-align: center;
+  }
+  .app-icon-img { width: 74px; height: 74px; border-radius: 18px; margin-bottom: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+  .login-title { font-size: 20px; font-weight: 800; color: var(--navy); }
+  .login-sub { font-size: 12.5px; color: var(--muted); margin: 4px 0 16px 0; font-weight: 600; }
+  .l-input {
+    width: 100%; padding: 11px 13px; border: 2px solid var(--border); border-radius: 10px;
+    font-size: 14.5px; font-family: inherit; outline: none; margin-bottom: 9px; text-align: right;
+  }
+  .l-input:focus { border-color: var(--blue); }
+  .l-input-code { border-color: #f59e0b; background: #fffbeb; text-align: center; font-weight: 800; letter-spacing: 2px; }
+  .l-err { color: var(--red); font-size: 13px; font-weight: 700; min-height: 20px; margin-bottom: 8px; }
+  .l-btn {
+    width: 100%; padding: 13px; border: none; border-radius: 10px; background: var(--blue);
+    color: #fff; font-size: 15px; font-weight: 800; font-family: inherit; cursor: pointer;
+  }
+  .l-btn:disabled { opacity: 0.6; }
+  .dev-id-tag { margin-top: 12px; font-size: 11px; color: var(--muted); direction: ltr; }
+
+  #appWrapper { display: none; padding-bottom: 84px; }
+  #appWrapper.visible { display: block; }
+
+  .topbar { background: linear-gradient(135deg, var(--navy), var(--slate)); color: #fff; padding: 12px 14px; position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 10px rgba(0,0,0,0.18); }
+  .topbar-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .wh-title { font-size: 16.5px; font-weight: 800; }
+  .top-btns { display: flex; gap: 6px; align-items: center; }
+  .pill-btn { border: none; border-radius: 99px; padding: 5px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer; font-family: inherit; color: #fff; }
+  .pill-sync { background: var(--teal); }
+  .pill-out { background: rgba(220,38,38,0.85); }
+  .rep-meta { font-size: 12px; color: #cbd5e1; margin-top: 5px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .rep-meta b { color: #38bdf8; }
+  .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-left: 4px; }
+  .dot-on { background: #22c55e; } .dot-off { background: #f59e0b; }
+
+  .msg-banner { margin: 8px 12px 0 12px; padding: 10px 12px; border-radius: 10px; background: #e0f2fe; border: 1px solid #38bdf8; color: #0369a1; font-size: 13px; font-weight: 700; display: none; }
+  .warn-banner { margin: 8px 12px 0 12px; padding: 10px 12px; border-radius: 10px; background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; font-size: 12.5px; font-weight: 700; display: none; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 10px 12px 4px 12px; }
+  .kpi { border-radius: 10px; padding: 8px 4px; text-align: center; color: #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+  .kpi .lbl { font-size: 10.5px; opacity: 0.92; }
+  .kpi .val { font-size: 14.5px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .kpi-blue { background: #1e3a8a; } .kpi-green { background: var(--green); } .kpi-teal { background: var(--teal); } .kpi-amber { background: var(--amber); }
+
+  .controls { padding: 8px 12px; display: flex; flex-direction: column; gap: 8px; }
+  .input, .select, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; font-family: inherit; background: #fff; }
+  .filter-row { display: grid; grid-template-columns: 1.2fr 1fr; gap: 6px; }
+
+  .c-filter-btn {
+    width: 100%; padding: 10px 12px; border-radius: 10px; border: 2px solid var(--amber);
+    background: #fffbeb; color: #92400e; font-size: 14px; font-weight: 800;
+    font-family: inherit; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .c-filter-btn.active { background: var(--amber); color: #fff; }
+
+  .list { padding: 4px 12px; display: flex; flex-direction: column; gap: 10px; }
+  .p-card { background: var(--card); border-radius: 12px; padding: 12px; border: 1px solid var(--border); border-right: 5px solid var(--amber); box-shadow: 0 1px 4px rgba(15,23,42,0.06); }
+  .p-card.active { border-right-color: var(--green); background: #f0fdf4; }
+  .p-card.locked { border-right-color: #94a3b8; background: #e2e8f0; opacity: 0.72; }
+  .p-card.dirty { box-shadow: 0 0 0 2px #38bdf8; }
+  .p-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .p-name-wrap { display: flex; align-items: center; gap: 6px; flex: 1; flex-wrap: wrap; }
+  .p-name { font-size: 16px; font-weight: 800; color: var(--navy); }
+  .edit-name-btn {
+    border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; border-radius: 6px;
+    padding: 2px 7px; font-size: 11.5px; font-weight: 700; cursor: pointer; font-family: inherit;
+  }
+  .p-reg { font-size: 12px; font-weight: 700; background: #e2e8f0; color: var(--slate); padding: 3px 9px; border-radius: 99px; white-space: nowrap; }
+  .p-addr { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+  .lock-badge { margin-top: 8px; padding: 6px 10px; border-radius: 8px; background: #cbd5e1; color: #334155; font-size: 12.5px; font-weight: 700; text-align: center; }
+
+  .visit-order-row { display: grid; grid-template-columns: 1.35fr 1fr; gap: 6px; margin-top: 10px; }
+  .visit-btn {
+    padding: 10px 8px; border-radius: 9px; border: 2px solid var(--teal);
+    background: #f0fdfa; color: #0f766e; font-size: 13.5px; font-weight: 800;
+    font-family: inherit; cursor: pointer; text-align: center;
+  }
+  .visit-btn.visited { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .order-btn {
+    padding: 10px 8px; border-radius: 9px; border: none;
+    background: var(--indigo); color: #fff; font-size: 13.5px; font-weight: 800;
+    font-family: inherit; cursor: pointer; text-align: center;
+  }
+
+  .row-toggles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+  .tog-btn { padding: 8px; border-radius: 8px; border: 1.5px solid var(--border); background: #fff; font-size: 13px; font-weight: 700; font-family: inherit; cursor: pointer; color: var(--slate); }
+  .tog-btn.on-act { background: var(--green); color: #fff; border-color: var(--green); }
+  .tog-btn.on-inact { background: var(--red); color: #fff; border-color: var(--red); }
+
+  .tier-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+  .tier-btn { padding: 7px 4px; border-radius: 8px; border: 1.5px solid var(--border); background: #fff; font-size: 13px; font-weight: 800; cursor: pointer; color: var(--slate); }
+  .tier-btn.sel { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .tier-btn.sel-c { background: var(--amber); color: #fff; border-color: var(--amber); }
+
+  .note-input { width: 100%; margin-top: 8px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; font-family: inherit; background: #fff; }
+  .meta-foot { margin-top: 6px; display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+  .pending-tag { color: var(--blue); font-weight: 700; }
+
+  .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--border); padding: 10px 12px; display: flex; gap: 8px; z-index: 60; box-shadow: 0 -2px 10px rgba(0,0,0,0.08); }
+  .btn { flex: 1; border: none; border-radius: 10px; padding: 12px; font-size: 14px; font-weight: 800; font-family: inherit; cursor: pointer; color: #fff; }
+  .btn-sync-big { background: var(--green); }
+  .btn-sync-big:disabled { opacity: 0.6; }
+
+  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.72); z-index: 250; align-items: center; justify-content: center; padding: 12px; }
+  .modal-bg.open { display: flex; }
+  .modal { background: #fff; width: 100%; max-width: 460px; border-radius: 16px; padding: 16px; box-shadow: 0 15px 40px rgba(0,0,0,0.35); max-height: 92vh; overflow-y: auto; }
+  .modal h3 { margin: 0 0 10px 0; font-size: 16.5px; color: var(--navy); border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 4px; color: var(--slate); }
+
+  .item-card { border: 1px solid #cbd5e1; border-radius: 10px; padding: 10px; margin-bottom: 8px; background: #f8fafc; }
+  .item-card.selected { border-color: var(--teal); background: #f0fdfa; }
+  .item-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-weight: 800; color: var(--navy); font-size: 14px; }
+  .item-meta { font-size: 11.5px; color: #475569; margin-top: 4px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .quota-pill { background: #fef3c7; color: #92400e; padding: 2px 7px; border-radius: 99px; font-weight: 800; }
+  .item-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+  .item-inputs input { padding: 7px 8px; border: 1px solid #94a3b8; border-radius: 7px; font-size: 13px; font-family: inherit; background: #fff; }
+
+  .modal-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+  .empty-box { text-align: center; padding: 32px 16px; color: var(--muted); font-weight: 700; }
+  .toast { position: fixed; top: 76px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 9px 18px; border-radius: 99px; font-size: 13px; font-weight: 700; display: none; z-index: 300; text-align: center; }
+
+  .view-toggle-bar { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; }
+  .view-toggle-btns { display:flex; gap:5px; }
+  .v-btn { border:1px solid #cbd5e1; background:#f8fafc; color:#334155; border-radius:8px; padding:5px 10px; font-size:12px; font-weight:800; cursor:pointer; font-family:inherit; }
+  .v-btn.active { background:#0284c7; color:#fff; border-color:#0284c7; }
+  .items-grid { display:grid; grid-template-columns:repeat(2, 1fr); gap:8px; }
+  .items-list { display:flex; flex-direction:column; gap:8px; }
+  .prod-img-box { width:100%; height:92px; border-radius:8px; background:#f8fafc; border:1px solid #e2e8f0; display:flex; align-items:center; justify-content:center; overflow:hidden; margin-bottom:6px; }
+  .prod-img-box img { width:100%; height:100%; object-fit:contain; background:#fff; }
+  .prod-thumb-sm { width:52px; height:52px; min-width:52px; border-radius:8px; background:#f8fafc; border:1px solid #e2e8f0; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  .prod-thumb-sm img { width:100%; height:100%; object-fit:contain; background:#fff; }
+  .offer-badge-prominent { display:inline-block; background:#dcfce7; color:#166534; border:1px solid #86efac; padding:2px 7px; border-radius:99px; font-size:11px; font-weight:800; margin-top:3px; }
+  .items-grid .item-card { display:flex; flex-direction:column; justify-content:space-between; padding:8px; }
+  .items-grid .item-inputs { display:grid; grid-template-columns:1fr 1fr; gap:4px; margin-top:6px; }
+  .items-grid .item-inputs input { width:100%; padding:5px 6px; font-size:12px; }
+
+
+  /* تحسينات iOS / iPhone (النوتش والشريط السفلي) */
+  html, body { overscroll-behavior-y: none; -webkit-text-size-adjust: 100%; }
+  .login-screen {
+    padding-top: calc(20px + env(safe-area-inset-top));
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
+  }
+  .topbar {
+    padding-top: calc(12px + env(safe-area-inset-top));
+  }
+  .bottom-bar {
+    padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+  #appWrapper {
+    padding-bottom: calc(88px + env(safe-area-inset-bottom));
+  }
+  .toast {
+    top: calc(76px + env(safe-area-inset-top));
+  }
+  input, select, textarea { font-size: 16px; }
+
+
+  .status-readonly { margin-top: 8px; padding: 7px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 800; text-align: center; }
+  .status-readonly.act { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+  .status-readonly.inact { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+  .grp-tag { display:inline-block; background:#fef3c7; color:#92400e; border:1px solid #fcd34d; padding:1px 7px; border-radius:99px; font-size:11px; font-weight:800; margin-top:4px; }
+  .cart-box { background:#f0fdf4; border:2px solid #059669; border-radius:12px; padding:10px; margin-bottom:10px; }
+  .cart-title { display:flex; justify-content:space-between; align-items:center; font-size:13px; font-weight:800; color:#065f46; margin-bottom:6px; }
+  .cart-line { display:flex; justify-content:space-between; align-items:center; gap:6px; font-size:12px; padding:5px 0; border-bottom:1px dashed #a7f3d0; }
+  .cart-line:last-child { border-bottom:none; }
+  .cart-rm-btn { border:none; background:#fee2e2; color:#dc2626; border-radius:6px; padding:2px 7px; font-weight:900; cursor:pointer; font-size:11px; }
+  .invoice-total-bar { margin-top:8px; padding:8px 10px; background:#065f46; color:#fff; border-radius:8px; display:flex; justify-content:space-between; align-items:center; font-size:14px; font-weight:900; }
+  .price-line { font-size:11px; font-weight:800; color:#0f172a; background:#e0f2fe; padding:2px 6px; border-radius:6px; display:inline-block; margin-top:3px; }
+  .stock-line { font-size:11px; font-weight:700; color:#0369a1; margin-top:3px; }
+  .qty-bon-labels { display:grid; grid-template-columns:1fr 1fr; gap:4px; margin-top:6px; font-size:10.5px; font-weight:800; color:#334155; text-align:center; }
+
+
+  .pay-btn {
+    border: none; border-radius: 10px; padding: 10px 8px; font-weight: 800; font-size: 13.5px;
+    font-family: inherit; cursor: pointer; background: linear-gradient(135deg, #059669 0%, #0d9488 100%);
+    color: #fff; box-shadow: 0 2px 6px rgba(5,150,105,0.25);
+  }
+  .bal-strip {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 9px;
+    padding: 6px 10px; margin: 6px 0; font-size: 12.5px; font-weight: 800;
+  }
+  .bal-strip.debt { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+  .bal-strip.credit { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
+  .receipt-preview-img {
+    width: 100%; max-width: 360px; border-radius: 12px; border: 1px solid #cbd5e1;
+    box-shadow: 0 8px 20px rgba(15,23,42,0.12); display: block; margin: 10px auto;
+  }
+
+
+  .stmt-pill-btn {
+    border: none; border-radius: 7px; padding: 4px 9px; font-size: 11.5px; font-weight: 800;
+    font-family: inherit; cursor: pointer; background: #1e293b; color: #fff; white-space: nowrap;
+  }
+  .stmt-table { width: 100%; border-collapse: collapse; font-size: 11.5px; margin-top: 8px; }
+  .stmt-table th { background: #0f172a; color: #fff; padding: 6px 4px; text-align: center; font-weight: 800; position: sticky; top: 0; }
+  .stmt-table td { border-bottom: 1px solid #e2e8f0; padding: 6px 4px; text-align: center; vertical-align: middle; }
+  .stmt-table td.note-col { text-align: right; font-weight: 700; color: #0f172a; }
+
+
+  .rep-offers-row { display:flex; gap:4px; flex-wrap:wrap; margin:4px 0; }
+  .rep-offer-chip {
+    border:1.5px solid #f59e0b; background:#fffbeb; color:#92400e;
+    border-radius:7px; padding:3px 7px; font-size:10.5px; font-weight:800; cursor:pointer; font-family:inherit;
+  }
+  .rep-offer-chip.exc { border-color:#dc2626; background:#fef2f2; color:#b91c1c; }
+  .rep-offer-chip:active { background:#059669; color:#fff; border-color:#059669; }
+
+</style>
+</head>
+<body>
+
+<div class="login-screen" id="loginScreen">
+  <div class="login-box">
+    <img src="./icon-192.png" class="app-icon-img" alt="الزيارات اليومية">
+    <div style="display:inline-flex;align-items:center;gap:6px;margin-bottom:4px;"><span style="display:inline-flex;align-items:center;justify-content:center;padding:3px 9px;border-radius:8px;background:linear-gradient(135deg,#0f172a 0%,#0284c7 100%);color:#fff;font-weight:900;font-size:12px;letter-spacing:1.2px;border:1px solid #38bdf8;">ISC</span><span class="login-title">شركة ISC التجارية</span></div>
+    <div class="login-sub">نظام الزيارات اليومية — تفعيل الموبايل والمزامنة</div>
+    <input type="text" id="inpRepName" class="l-input" placeholder="اسم المندوب">
+    <input type="password" id="inpRepPass" class="l-input" placeholder="كلمة مرور المندوب">
+    <input type="text" id="inpActCode" class="l-input l-input-code" placeholder="كود تفعيل الموبايل (من الإدارة)" onkeydown="if(event.key==='Enter')doLogin()">
+    <div class="l-err" id="loginErr"></div>
+    <button class="l-btn" id="btnLogin" onclick="doLogin()">تفعيل الجهاز والدخول</button>
+    <div class="dev-id-tag" id="devIdTag"></div>
+  </div>
+</div>
+
+<div id="appWrapper">
+  <div class="topbar">
+    <div class="topbar-row">
+      <div style="display:flex;flex-direction:column;gap:2px;">
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span style="display:inline-flex;align-items:center;justify-content:center;padding:3px 9px;border-radius:8px;background:linear-gradient(135deg,#0f172a 0%,#0284c7 100%);color:#fff;font-weight:900;font-size:12px;letter-spacing:1.2px;border:1px solid #38bdf8;">ISC</span>
+          <span class="wh-title" style="font-size:15px;">شركة ISC التجارية</span>
+        </div>
+        <div id="whName" style="font-size:12px;color:#38bdf8;font-weight:700;"></div>
+      </div>
+      <div class="top-btns">
+        <button class="pill-btn pill-sync" onclick="syncWithServer(false)">🔄 مزامنة</button>
+        <button class="pill-btn pill-out" onclick="logoutRep()">خروج</button>
+      </div>
+    </div>
+    <div class="rep-meta">
+      <span>المندوب: <b id="repNameLbl"></b></span>
+      <span>الشهر: <b id="monthLbl"></b></span>
+      <span id="connStatus"><span class="status-dot dot-on"></span>متصل</span>
+    </div>
+  </div>
+
+  <div class="msg-banner" id="dailyMsgBanner"></div>
+  <div class="warn-banner" id="warnBanner"></div>
+
+  <div class="kpi-grid">
+    <div class="kpi kpi-blue"><div class="lbl">الإجمالي</div><div class="val" id="kTotal">0</div></div>
+    <div class="kpi kpi-teal"><div class="lbl">الزيارات</div><div class="val" id="kVisited">0</div></div>
+    <div class="kpi kpi-green"><div class="lbl">المفعل (%)</div><div class="val" id="kActive">0</div></div>
+    <div class="kpi kpi-amber"><div class="lbl">للمزامنة</div><div class="val" id="kPending">0</div></div>
+  </div>
+
+  <div class="controls">
+    <button class="c-filter-btn" id="btnOnlyC" onclick="toggleOnlyC()">🎯 إظهار صيادلة الـ C فقط للتفعيل</button>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <button type="button" id="btnNearestPharmacies" onclick="sortPharmaciesByNearest()" style="background:#0d9488;color:#fff;border:none;padding:9px 8px;border-radius:10px;font-weight:800;font-size:13px;font-family:inherit;cursor:pointer;">📍 الأقرب إليّ</button>
+      <button type="button" id="btnDailyRoute" onclick="openDailyRouteOnMaps()" style="background:#0284c7;color:#fff;border:none;padding:9px 8px;border-radius:10px;font-weight:800;font-size:13px;font-family:inherit;cursor:pointer;">🗺️ رسم خط السير</button>
+    </div>
+    <input type="text" id="searchBox" class="input" placeholder="ابحث باسم الصيدلية أو العنوان أو المنطقة..." oninput="renderList()">
+    <div class="filter-row">
+      <select id="regionFilter" class="select" onchange="renderList()"></select>
+      <select id="statusFilter" class="select" onchange="renderList()">
+        <option value="all">الحالة: الكل</option>
+        <option value="visited">تمت زيارتها فقط</option>
+        <option value="not_visited">لم تُزر بعد</option>
+        <option value="active">المفعلة فقط</option>
+        <option value="inactive">غير المفعلة فقط</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="list" id="cardsList"></div>
+
+  <div class="bottom-bar">
+    <button class="btn btn-sync-big" id="btnBottomSync" onclick="syncWithServer(false)">☁️ حفظ ومزامنة الزيارات والطلبيات</button>
+  </div>
+</div>
+
+<div class="modal-bg" id="orderModal">
+  <div class="modal">
+    <h3 id="ordModalHeading">📍 زيارة الصيدلية وإنشاء طلبية</h3>
+    <div class="field">
+      <label>الصيدلية والمنطقة:</label>
+      <input type="text" id="ordPharmTitle" class="input" readonly style="background:#f1f5f9;font-weight:800;">
+    </div>
+
+    <!-- سلة الطلبية الموحدة (متعددة الشركات) وقيمة الفاتورة -->
+    <div class="cart-box" id="ordCartBox" style="display:none;">
+      <div class="cart-title">
+        <span>🛒 سلة الطلبية (<span id="ordCartCount">0</span> صنف)</span>
+        <button type="button" class="cart-rm-btn" onclick="clearOrderCart()">مسح السلة</button>
+      </div>
+      <div id="ordCartLines"></div>
+      <div class="invoice-total-bar">
+        <span>💰 قيمة الفاتورة (العدد × النت):</span>
+        <span id="ordGrandTotalLbl">0</span>
+      </div>
+    </div>
+
+    <!-- البحث الذكي واختيار الشركة -->
+    <div class="field">
+      <label>🔍 بحث ذكي عن أي صنف (من جميع الشركات):</label>
+      <input type="text" id="ordSmartSearch" class="input" placeholder="اكتب جزء من اسم الصنف أو الشركة..." oninput="renderCompanyItemsForOrder()">
+    </div>
+    <div class="field">
+      <label>تصفية حسب الشركة / الوكالة (يمكنك الإضافة من أكثر من شركة بنفس الطلبية):</label>
+      <select id="ordWarehouse" class="select" onchange="renderCompanyItemsForOrder()"></select>
+    </div>
+    <div class="field">
+      <div class="view-toggle-bar">
+        <label style="margin:0;">الأصناف (النت، العموم، المتبقي، العدد والبونص):</label>
+        <div class="view-toggle-btns">
+          <button type="button" class="v-btn active" id="btnViewGrid" onclick="setOrderViewMode('grid')">⊞ مربعات</button>
+          <button type="button" class="v-btn" id="btnViewList" onclick="setOrderViewMode('list')">☰ قائمة</button>
+        </div>
+      </div>
+      <div id="ordItemsContainer" class="items-grid"></div>
+    </div>
+    <div class="field">
+      <label>📝 ملاحظات الزيارة / الطلبية (إجباري كتابتها عند الخروج بدون طلبية):</label>
+      <input type="text" id="ordNotes" class="input" placeholder="مثال: تسليم صباحي — أو سبب عدم الشراء في حال لم تُسجّل طلبية">
+    </div>
+    <div class="modal-btns">
+      <button class="btn" style="background:#059669;" onclick="submitOrder(true)">📲 حفظ الطلبية وإرسال واتساب</button>
+      <button class="btn" style="background:#4f46e5;" onclick="submitOrder(false)">☁️ حفظ الطلبية للسحابة</button>
+    </div>
+    <button class="btn" style="width:100%;margin-top:8px;background:#d97706;" onclick="finishVisitWithoutOrder()">📝 إنهاء الزيارة بدون طلبية (حفظ الملاحظة)</button>
+  </div>
+</div>
+
+
+<div class="modal-bg" id="payModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.62);z-index:500;align-items:center;justify-content:center;padding:14px;">
+  <div style="background:#fff;width:100%;max-width:440px;max-height:92vh;overflow-y:auto;border-radius:16px;padding:18px;box-shadow:0 20px 50px rgba(0,0,0,0.3);">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:12px;">
+      <b style="font-size:16px;color:#0f172a;">💵 تسجيل دفعة (سند قبض)</b>
+      <button type="button" onclick="closePaymentModal()" style="border:none;background:#e2e8f0;color:#0f172a;padding:5px 10px;border-radius:8px;font-weight:800;cursor:pointer;">إغلاق</button>
+    </div>
+
+    <div id="payFormSection">
+      <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px;margin-bottom:10px;font-size:13px;">
+        <div><b>الصيدلية:</b> <span id="pmPharmName"></span></div>
+        <div style="margin-top:4px;"><b>الرصيد السابق:</b> <span id="pmPrevBal" style="font-weight:900;color:#dc2626;">0</span></div>
+      </div>
+
+      <label style="font-size:12.5px;font-weight:800;color:#334155;display:block;margin-bottom:4px;">المبلغ المدفوع:</label>
+      <input type="number" id="pmAmount" inputmode="decimal" min="1" class="input" placeholder="أدخل المبلغ..." oninput="updatePayPreviewCalc()" style="width:100%;font-size:16px;font-weight:900;text-align:center;margin-bottom:10px;">
+
+      <label style="font-size:12.5px;font-weight:800;color:#334155;display:block;margin-bottom:4px;">ملاحظة (اختياري):</label>
+      <input type="text" id="pmNotes" class="input" placeholder="مثال: دفعة نقدية على الحساب..." style="width:100%;margin-bottom:10px;">
+
+      <div style="background:#ecfdf5;border:1.5px solid #059669;border-radius:10px;padding:10px;display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:13.5px;font-weight:900;color:#065f46;">
+        <span>الرصيد المتبقي بعد الدفعة:</span>
+        <span id="pmNewBal">0</span>
+      </div>
+
+      <div style="font-size:11.5px;color:#b45309;background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:7px 10px;margin-bottom:12px;">
+        ⚠️ تنبيه: بعد تثبيت الدفعة لا يمكن تعديلها أو حذفها من الموبايل، وتتم مزامنتها تلقائياً قبل أي فاتورة جديدة.
+      </div>
+
+      <button type="button" id="btnConfirmPay" onclick="confirmSavePayment()" style="width:100%;border:none;border-radius:10px;padding:12px;background:#059669;color:#fff;font-size:14.5px;font-weight:900;font-family:inherit;cursor:pointer;">
+        💾 تثبيت الدفعة وإصدار صورة سند القبض
+      </button>
+    </div>
+
+    <div id="payReceiptSection" style="display:none;text-align:center;">
+      <div style="font-size:13px;font-weight:800;color:#059669;margin-bottom:6px;">✅ تم تثبيت الدفعة وإصدار صورة سند القبض</div>
+      <img id="receiptImgPreview" class="receipt-preview-img" alt="سند قبض">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+        <button type="button" onclick="downloadReceiptImage()" style="border:none;border-radius:10px;padding:10px;background:#0284c7;color:#fff;font-weight:800;font-size:13px;font-family:inherit;cursor:pointer;">📥 حفظ الصورة</button>
+        <button type="button" onclick="shareReceiptImage()" style="border:none;border-radius:10px;padding:10px;background:#16a34a;color:#fff;font-weight:800;font-size:13px;font-family:inherit;cursor:pointer;">📤 مشاركة واتساب</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal-bg" id="stmtModal" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.65);z-index:510;align-items:center;justify-content:center;padding:12px;">
+  <div style="background:#fff;width:100%;max-width:480px;max-height:92vh;display:flex;flex-direction:column;border-radius:16px;padding:16px;box-shadow:0 20px 50px rgba(0,0,0,0.32);">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:10px;">
+      <b style="font-size:15.5px;color:#0f172a;">📑 كشف حساب الصيدلية (من بداية السنة)</b>
+      <button type="button" onclick="closeStatementModal()" style="border:none;background:#e2e8f0;color:#0f172a;padding:5px 10px;border-radius:8px;font-weight:800;cursor:pointer;">إغلاق</button>
+    </div>
+
+    <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:9px 12px;margin-bottom:8px;font-size:12.5px;">
+      <div style="display:flex;justify-content:space-between;gap:8px;">
+        <span><b>الصيدلية:</b> <span id="smPharmName"></span></span>
+        <span style="color:#64748b;" id="smRegionName"></span>
+      </div>
+      <div style="margin-top:5px;display:flex;justify-content:space-between;align-items:center;">
+        <b>الرصيد الحالي (ل.س):</b>
+        <span id="smCurrBal" style="font-size:14.5px;font-weight:900;">0</span>
+      </div>
+    </div>
+
+    <div style="flex:1;overflow-y:auto;border:1px solid #cbd5e1;border-radius:10px;max-height:48vh;">
+      <table class="stmt-table">
+        <thead>
+          <tr>
+            <th style="width:20%;">التاريخ</th>
+            <th style="width:32%;">البيان</th>
+            <th style="width:15%;">مدين</th>
+            <th style="width:15%;">دائن</th>
+            <th style="width:18%;">الرصيد</th>
+          </tr>
+        </thead>
+        <tbody id="smTbody"></tbody>
+      </table>
+    </div>
+
+    <div style="margin-top:12px;">
+      <button type="button" onclick="shareStatementPdfToWhatsApp()" style="width:100%;border:none;border-radius:10px;padding:12px;background:linear-gradient(135deg,#16a34a 0%,#059669 100%);color:#fff;font-weight:900;font-size:14px;font-family:inherit;cursor:pointer;box-shadow:0 4px 12px rgba(5,150,105,0.28);">📤 إرسال كشف الحساب (PDF) عبر واتساب</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbxXX-qw_H4-hb4zmgDQ5uca_r2JXRA0z-w-ft6g59msv8DYcDo1LIzjtihgG-keDBy_/exec";
+const DAYS_AR = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+let onlyCFilter = false, currentOrderPharmIdx = -1;
+
+let state = {
+  repName: "", password: "", activationCode: "",
+  settings: { warehouse_name: "", active_month: "2026-12", daily_message: "", warehouses: [] },
+  repConfig: { lock_mode: "lock", allow_add: false, require_gps: true },
+  schedules: {}, pharmacies: [], products: [], pendingMap: {}, pendingOrders: [], pendingPayments: [], serverTime: "", clockTampered: false, nextOrderId: 1, nextPaymentId: 1
+};
+
+function getDeviceId() {
+  let id = localStorage.getItem("ISC_DEVICE_ID");
+  if (!id) { id = "DEV-" + Math.random().toString(36).substring(2, 8).toUpperCase() + "-" + Date.now().toString(36).toUpperCase(); localStorage.setItem("ISC_DEVICE_ID", id); }
+  return id;
+}
+function pad2(n) { return n < 10 ? "0" + n : String(n); }
+function localIsoNow() { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`; }
+function fmtInt(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+function normAr(s) { return String(s || "").replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/\s+/g, "").trim(); }
+function escHtml(s) { return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function showToast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(window._tTimer); window._tTimer = setTimeout(() => { t.style.display = "none"; }, 2600); }
+function saveLocalCache() { try { localStorage.setItem("ISC_CLOUD_STATE_V5", JSON.stringify(state)); } catch (e) {} }
+function loadLocalCache() { try { const raw = localStorage.getItem("ISC_CLOUD_STATE_V5"); if (raw) { const parsed = JSON.parse(raw); if (parsed && parsed.repName) { state = Object.assign(state, parsed); return true; } } } catch (e) {} return false; }
+function checkClockTampering(serverTimeStr) { if (!serverTimeStr) return false; const p = serverTimeStr.split(/[- :]/); if (p.length < 6) return false; const srv = new Date(parseInt(p[0]), parseInt(p[1]) - 1, parseInt(p[2]), parseInt(p[3]), parseInt(p[4]), parseInt(p[5])); return (Math.abs(Date.now() - srv.getTime()) / 3600000) > 12; }
+function getEffectiveDate() { if (state.serverTime) { const p = state.serverTime.split(/[- :]/); if (p.length >= 3) return new Date(parseInt(p[0]), parseInt(p[1]) - 1, parseInt(p[2])); } return new Date(); }
+
+function normRegionKeyMobile(s) {
+  let k = normAr(s || "").replace(/[-–—_/،,]+/g, "");
+  if (k.startsWith("ال") && k.length >= 5) k = k.slice(2);
+  return k;
+}
+
+function getRegionScheduleText(regionName) {
+  const direct = (state.schedules[regionName] || "").trim();
+  if (direct) return direct;
+  const targetKey = normRegionKeyMobile(regionName);
+  if (!targetKey) return "";
+  for (const k of Object.keys(state.schedules || {})) {
+    if (normRegionKeyMobile(k) === targetKey) {
+      return String(state.schedules[k] || "").trim();
+    }
+  }
+  return "";
+}
+
+function isRegionAllowedToday(regionName) {
+  if (state.clockTampered) return false;
+  const mode = state.repConfig.lock_mode || "lock";
+  if (mode === "open") return true;
+  const sched = getRegionScheduleText(regionName);
+  if (!sched || sched === "مفتوح دائماً" || sched === "قائمة C") return true;
+  const eff = getEffectiveDate(), todayNorm = normAr(DAYS_AR[eff.getDay()]), todayNum = eff.getDate();
+  for (const tok of sched.split(/[,،\-\/\s]+/).filter(Boolean)) {
+    if (normAr(tok) === todayNorm) return true;
+    const num = parseInt(tok, 10); if (!isNaN(num) && num === todayNum) return true;
+  }
+  return false;
+}
+
+function toggleOnlyC() {
+  onlyCFilter = !onlyCFilter;
+  const btn = document.getElementById("btnOnlyC");
+  btn.classList.toggle("active", onlyCFilter);
+  btn.textContent = onlyCFilter ? "✔ عرض صيادلة الـ C فقط (اضغط لعرض الكل)" : "🎯 إظهار صيادلة الـ C فقط للتفعيل";
+  renderList();
+}
+
+async function doLogin() {
+  const repName = document.getElementById("inpRepName").value.trim(), pass = document.getElementById("inpRepPass").value.trim(), actCode = document.getElementById("inpActCode").value.trim();
+  const errEl = document.getElementById("loginErr"), btn = document.getElementById("btnLogin");
+  if (!repName || !pass) { errEl.textContent = "أدخل اسم المندوب وكلمة المرور"; return; }
+  errEl.textContent = ""; btn.disabled = true; btn.textContent = "جاري التحقق وتفعيل الجهاز...";
+  state.repName = repName; state.password = pass; state.activationCode = actCode;
+  const ok = await syncWithServer(true);
+  btn.disabled = false; btn.textContent = "تفعيل الجهاز والدخول";
+  if (ok) { document.getElementById("loginScreen").classList.add("hidden"); document.getElementById("appWrapper").classList.add("visible"); }
+}
+
+async function syncWithServer(isLogin) {
+  if (window._isSyncing) return;
+  window._isSyncing = true;
+  try {
+  const btnB = document.getElementById("btnBottomSync");
+  if (btnB) { btnB.disabled = true; btnB.textContent = "جاري المزامنة..."; }
+  const updates = Object.values(state.pendingMap || {}), newOrders = state.pendingOrders || [], newPayments = state.pendingPayments || [];
+  try {
+    const res = await fetch(API_URL, {
+      method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "rep_sync", rep_name: state.repName, password: state.password, activation_code: state.activationCode, device_id: getDeviceId(), updates, new_payments: newPayments, new_orders: newOrders })
+    });
+    const data = await res.json();
+    if (!data.ok) {
+      if (["STOPPED", "DEVICE_LOCKED", "BAD_AUTH", "BAD_ACTIVATION_CODE", "NO_ACTIVATION_CODE"].includes(data.code)) {
+        if (!isLogin) { alert(data.message); logoutRep(true); } else { document.getElementById("loginErr").textContent = data.message; }
+      } else showToast(data.message || "خطأ في المزامنة");
+      if (btnB) { btnB.disabled = false; btnB.textContent = "☁️ حفظ ومزامنة الزيارات والطلبيات"; }
+      return false;
+    }
+    state.settings = Object.assign(state.settings, data.settings || {});
+    state.repConfig = data.rep_config || state.repConfig;
+    state.schedules = data.schedules || {};
+    state.pharmacies = data.pharmacies || [];
+    if (data.app_update) checkRepAppUpdate(data.app_update);
+      state.products = data.products || [];
+    state.serverTime = data.server_time || "";
+    if (data.next_order_id) state.nextOrderId = Number(data.next_order_id);
+    if (data.next_payment_id) state.nextPaymentId = Number(data.next_payment_id);
+    window._lastAssignedOrderIds = Array.isArray(data.assigned_order_ids) ? data.assigned_order_ids : [];
+    window._lastAssignedPaymentIds = Array.isArray(data.assigned_payment_ids) ? data.assigned_payment_ids : [];
+    state.clockTampered = checkClockTampering(state.serverTime);
+    state.pendingMap = {}; state.pendingOrders = []; state.pendingPayments = [];
+    saveLocalCache(); applyUiFromState();
+    showToast((updates.length + newOrders.length) > 0 ? "تمت مزامنة الزيارات والطلبيات والحصص بنجاح" : "تم التحديث من الإدارة بنجاح");
+    if (btnB) { btnB.disabled = false; btnB.textContent = "☁️ حفظ ومزامنة الزيارات والطلبيات"; }
+    return true;
+  } catch (e) {
+    if (isLogin) document.getElementById("loginErr").textContent = "تعذر الاتصال بالسيرفر، تأكد من وجود إنترنت عند التفعيل.";
+    else showToast("لا يوجد إنترنت — التعديلات محفوظة محلياً وستُرفع لاحقاً");
+    updateConnIndicator();
+    if (btnB) { btnB.disabled = false; btnB.textContent = "☁️ حفظ ومزامنة الزيارات والطلبيات"; }
+    return false;
+  }
+
+  } finally { window._isSyncing = false; }
+}
+
+function logoutRep(force) {
+  if (!force && (Object.keys(state.pendingMap || {}).length > 0 || (state.pendingOrders || []).length > 0 || (state.pendingPayments || []).length > 0)) {
+    if (!confirm("يوجد تعديلات أو طلبيات لم تتم مزامنتها بعد! هل تريد الخروج رغم ذلك؟")) return;
+  }
+  localStorage.removeItem("ISC_CLOUD_STATE_V5");
+  state.repName = ""; state.password = ""; state.pharmacies = []; state.pendingMap = {}; state.pendingOrders = []; state.pendingPayments = [];
+  document.getElementById("appWrapper").classList.remove("visible"); document.getElementById("loginScreen").classList.remove("hidden"); document.getElementById("inpRepPass").value = "";
+}
+
+function updateConnIndicator() {
+  const el = document.getElementById("connStatus");
+  el.innerHTML = navigator.onLine ? `<span class="status-dot dot-on"></span>متصل` : `<span class="status-dot dot-off"></span>بدون إنترنت (محلي)`;
+}
+
+function applyUiFromState() {
+  document.getElementById("whName").textContent = state.settings.warehouse_name ? ("المستودع: " + state.settings.warehouse_name) : "";
+  document.getElementById("repNameLbl").textContent = state.repName;
+  document.getElementById("monthLbl").textContent = state.settings.active_month || "";
+  updateConnIndicator();
+  const msgEl = document.getElementById("dailyMsgBanner");
+  if (state.settings.daily_message) { msgEl.style.display = "block"; msgEl.textContent = "📢 رسالة الإدارة: " + state.settings.daily_message; } else msgEl.style.display = "none";
+  populateRegions(); renderList();
+}
+
+function populateRegions() {
+  const sel = document.getElementById("regionFilter"), cur = sel.value || "all", counts = {}, mode = state.repConfig.lock_mode || "lock";
+  state.pharmacies.forEach(p => { const r = p.region_name || "غير محدد"; if (mode === "hide" && !isRegionAllowedToday(r)) return; counts[r] = (counts[r] || 0) + 1; });
+  const regs = Object.keys(counts).sort((a, b) => a.localeCompare(b, "ar"));
+  let visTot = 0; regs.forEach(r => visTot += counts[r]);
+  sel.innerHTML = `<option value="all">كل المناطق (${fmtInt(visTot)})</option>` + regs.map(r => `<option value="${escHtml(r)}">${escHtml(r)} (${fmtInt(counts[r])})</option>`).join("");
+  if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
+}
+
+function updateKpis() {
+  let tot = state.pharmacies.length, act = 0, visCount = 0;
+  state.pharmacies.forEach(p => { if (p.is_active) act++; if (p.visited) visCount++; });
+  const pct = tot > 0 ? ((act / tot) * 100).toFixed(1) : "0.0";
+  const pend = Object.keys(state.pendingMap || {}).length + (state.pendingOrders || []).length + (state.pendingPayments || []).length;
+  document.getElementById("kTotal").textContent = fmtInt(tot); document.getElementById("kVisited").textContent = fmtInt(visCount);
+  document.getElementById("kActive").textContent = fmtInt(act) + " (" + pct + "%)"; document.getElementById("kPending").textContent = fmtInt(pend);
+}
+
+function renderList() {
+  updateKpis();
+  const q = (document.getElementById("searchBox").value || "").trim(), rf = document.getElementById("regionFilter").value, sf = document.getElementById("statusFilter").value, mode = state.repConfig.lock_mode || "lock";
+  const warn = document.getElementById("warnBanner");
+  if (state.clockTampered) { warn.style.display = "block"; warn.textContent = "⚠️ تم اكتشاف فرق كبير بين ساعة الموبايل وتوقيت السيرفر. اضبط التاريخ والوقت تلقائياً ثم اضغط مزامنة."; } else warn.style.display = "none";
+
+  const filtered = [];
+  state.pharmacies.forEach((p, idx) => {
+    const reg = p.region_name || "غير محدد", sched = getRegionScheduleText(reg), allowed = isRegionAllowedToday(reg);
+    if (!allowed && mode === "hide") return;
+    if (onlyCFilter && String(p.tier || "C") !== "C" && sched !== "قائمة C") return;
+    if (rf !== "all" && reg !== rf) return;
+    if (sf === "visited" && !p.visited) return; if (sf === "not_visited" && p.visited) return;
+    if (sf === "active" && !p.is_active) return; if (sf === "inactive" && p.is_active) return;
+    if (q && !(p.pharmacy_name + " " + p.address + " " + reg).includes(q)) return;
+    filtered.push({ p, idx, allowed });
+  });
+
+  const container = document.getElementById("cardsList");
+  if (filtered.length === 0) { container.innerHTML = `<div class="empty-box">لا توجد صيدليات مطابقة للفلتر الحالي</div>`; return; }
+
+  container.innerHTML = filtered.map(({ p, idx, allowed }) => {
+    const sched = getRegionScheduleText(p.region_name || "غير محدد"), isDirty = Boolean(state.pendingMap[String(p.id)]);
+    if (!allowed) {
+      return `<div class="p-card locked"><div class="p-head"><div class="p-name">${escHtml(p.pharmacy_name)}</div><div class="p-reg">${escHtml(p.region_name)}</div></div>${p.address ? `<div class="p-addr">${escHtml(p.address)}</div>` : ''}<div class="lock-badge">🔒 مغلق اليوم — موعد الزيارة: ${escHtml(sched || 'غير محدد')}</div></div>`;
+    }
+    return `<div class="p-card ${p.is_active ? 'active' : ''} ${isDirty ? 'dirty' : ''}">
+      <div class="p-head"><div class="p-name-wrap"><div class="p-name">${escHtml(p.pharmacy_name)}</div><button class="edit-name-btn" onclick="editPharmName(${idx})">✏️ تعديل الاسم</button></div><div class="p-reg">${escHtml(p.region_name)}</div></div>
+      ${p.address ? `<div class="p-addr">${escHtml(p.address)}</div>` : ''}
+      ${(p.gps_lat && p.gps_lng) ? `<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:12px;"><a href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(p.gps_lat + ',' + p.gps_lng)}" target="_blank" style="background:#e0f2fe;color:#0369a1;padding:3px 9px;border-radius:99px;text-decoration:none;font-weight:800;">🗺️ توجيه للصيدلية</a>${(p._distance !== undefined && p._distance < 9999999) ? `<span style="color:#0d9488;font-weight:800;">📍 ${p._distance >= 1000 ? (p._distance / 1000).toFixed(1) + ' كم' : p._distance + ' م'}</span>` : ''}</div>` : ''}
+      ${p.group_name ? `<div class="grp-tag">🔗 مجموعة: ${escHtml(p.group_name)}</div>` : ''}
+      <div class="bal-strip ${Number(p.balance || 0) > 0 ? 'debt' : (Number(p.balance || 0) < 0 ? 'credit' : '')}">
+        <div>
+          <span>💰 الرصيد: </span>
+          <span>${Number(p.balance || 0) === 0 ? '0 ل.س (خالص)' : (fmtInt(Math.abs(Number(p.balance))) + ' ل.س ' + (Number(p.balance) > 0 ? '(عليه)' : '(له)'))}</span>
+        </div>
+        <button type="button" class="stmt-pill-btn" onclick="openStatementModal(${idx})">📑 كشف السنة</button>
+      </div>
+      <div class="visit-order-row" style="grid-template-columns:1.25fr 1fr;gap:8px;">
+        <button class="visit-btn ${p.visited ? 'visited' : ''}" style="font-size:13.5px;padding:10px 6px;" onclick="openOrderModal(${idx})">${p.visited ? '✔ زيارة / طلبية' : '📍 زيارة / طلبية'}</button>
+        <button type="button" class="pay-btn" onclick="openPaymentModal(${idx})">💵 تسجيل دفعة</button>
+      </div>
+      <div class="status-readonly ${p.is_active ? 'act' : 'inact'}">${p.is_active ? '✔ مفعل تلقائياً (بطلبية)' : '○ غير مفعل (يتفعّل تلقائياً عند إنشاء طلبية)'}</div>
+      <div class="tier-row"><button class="tier-btn ${p.tier === 'A+' ? 'sel' : ''}" onclick="modifyPharm(${idx}, {tier: 'A+'}, false)">A+</button><button class="tier-btn ${p.tier === 'A' ? 'sel' : ''}" onclick="modifyPharm(${idx}, {tier: 'A'}, false)">A</button><button class="tier-btn ${p.tier === 'B' ? 'sel' : ''}" onclick="modifyPharm(${idx}, {tier: 'B'}, false)">B</button><button class="tier-btn ${p.tier === 'C' ? 'sel-c' : ''}" onclick="modifyPharm(${idx}, {tier: 'C'}, false)">C</button></div>
+      <input type="text" class="note-input" value="${escHtml(p.notes || '')}" placeholder="ملاحظات الزيارة..." onchange="modifyPharm(${idx}, {notes: this.value}, false)">
+      <div class="meta-foot"><span class="pending-tag">${isDirty ? '● محفوظ محلياً (بانتظار المزامنة)' : '✓ متزامن'}</span><span style="direction:ltr;">${escHtml(p.visit_timestamp || p.server_updated_at || '')}</span></div>
+    </div>`;
+  }).join("");
+}
+
+function toggleVisit(idx) {
+  const next = !Boolean(state.pharmacies[idx].visited);
+  modifyPharm(idx, { visited: next, visit_timestamp: next ? localIsoNow() : "" }, next);
+  showToast(next ? "تم تسجيل زيارة الصيدلية بالوقت والموقع" : "تم إلغاء علامة الزيارة");
+}
+function editPharmName(idx) {
+  const cur = state.pharmacies[idx].pharmacy_name || "", updated = prompt("تعديل اسم الصيدلي / الصيدلية:", cur);
+  if (updated !== null && updated.trim() && updated.trim() !== cur) { modifyPharm(idx, { pharmacy_name: updated.trim() }, false); showToast("تم تعديل الاسم"); }
+}
+function modifyPharm(idx, changes, captureGps) {
+  const p = state.pharmacies[idx]; Object.assign(p, changes);
+  const entry = state.pendingMap[String(p.id)] || { id: p.id, pharmacy_name: p.pharmacy_name, is_active: p.is_active, tier: p.tier, notes: p.notes, visited: Boolean(p.visited), visit_timestamp: p.visit_timestamp || "", gps_lat: "", gps_lng: "" };
+  entry.pharmacy_name = p.pharmacy_name; entry.is_active = p.is_active; entry.tier = p.tier; entry.notes = p.notes; entry.visited = Boolean(p.visited); entry.visit_timestamp = p.visit_timestamp || "";
+  state.pendingMap[String(p.id)] = entry; saveLocalCache(); renderList();
+  if (captureGps && navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        const lat = pos.coords.latitude.toFixed(6);
+        const lng = pos.coords.longitude.toFixed(6);
+        entry.gps_lat = lat;
+        entry.gps_lng = lng;
+        if (!p.gps_lat || !p.gps_lng) { p.gps_lat = lat; p.gps_lng = lng; }
+        state.pendingMap[String(p.id)] = entry;
+        saveLocalCache();
+      },
+      () => {},
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 120000 }
+    );
+  }
+}
+
+let orderViewMode = localStorage.getItem("ISC_ORD_VIEW") || "grid";
+let orderCart = {}; // key: company||item -> { company_name, item_name, net_price, public_price, qty, bonus, avail }
+
+function setOrderViewMode(mode) {
+  orderViewMode = mode;
+  localStorage.setItem("ISC_ORD_VIEW", mode);
+  document.getElementById("btnViewGrid").classList.toggle("active", mode === "grid");
+  document.getElementById("btnViewList").classList.toggle("active", mode === "list");
+  renderCompanyItemsForOrder();
+}
+
+function getCartKey(c, i) { return normAr(c) + "||" + normAr(i); }
+
+function openOrderModal(idx) {
+  currentOrderPharmIdx = idx;
+  orderCart = {};
+  const p = state.pharmacies[idx];
+  document.getElementById("ordPharmTitle").value = `${p.pharmacy_name} — (${p.region_name})`;
+  document.getElementById("ordSmartSearch").value = "";
+  const prodCompanies = [...new Set((state.products || []).map(x => x.company_name).filter(Boolean))];
+  const whList = (state.settings.warehouses && state.settings.warehouses.length > 0) ? state.settings.warehouses : [];
+  const allOpts = [...new Set([...whList, ...prodCompanies])];
+  const sel = document.getElementById("ordWarehouse");
+  sel.innerHTML = `<option value="ALL">🌐 كل الشركات والوكالات (${fmtInt((state.products || []).length)} صنف)</option>` +
+    allOpts.map(w => `<option value="${escHtml(w)}">${escHtml(w)}</option>`).join("");
+  document.getElementById("ordNotes").value = p.notes || "";
+  document.getElementById("btnViewGrid").classList.toggle("active", orderViewMode === "grid");
+  document.getElementById("btnViewList").classList.toggle("active", orderViewMode === "list");
+  renderOrderCart();
+  renderCompanyItemsForOrder();
+  document.getElementById("orderModal").classList.add("open");
+}
+
+function closeOrderModalForce() {
+  document.getElementById("orderModal").classList.remove("open");
+  orderCart = {};
+}
+
+function finishVisitWithoutOrder() {
+  if (currentOrderPharmIdx < 0) return;
+  const noteVal = (document.getElementById("ordNotes").value || "").trim();
+  if (!noteVal) {
+    alert("⚠️ لا يمكنك الخروج من الصيدلية بدون إنشاء طلبية إلا بعد كتابة ملاحظة توضح السبب!");
+    document.getElementById("ordNotes").focus();
+    return;
+  }
+  const ts = localIsoNow();
+  modifyPharm(currentOrderPharmIdx, { visited: true, visit_timestamp: ts, notes: noteVal }, true);
+  closeOrderModalForce();
+  showToast("✔ تم تسجيل الزيارة مع الملاحظة بنجاح");
+}
+
+function clearOrderCart() {
+  orderCart = {};
+  renderOrderCart();
+  renderCompanyItemsForOrder();
+}
+
+function removeFromCart(key) {
+  delete orderCart[key];
+  renderOrderCart();
+  renderCompanyItemsForOrder();
+}
+
+function updateCartFromInputs(key, company, item, netP, pubP, avail, qtyVal, bonusVal) {
+  const qty = Math.max(0, parseFloat(qtyVal || "0") || 0);
+  const bonus = Math.max(0, parseFloat(bonusVal || "0") || 0);
+  if (qty + bonus > avail && avail >= 0) {
+    showToast(`⚠️ تنبيه: مجموع العدد والبونص (${fmtInt(qty + bonus)}) يتجاوز المتاح (${fmtInt(avail)})`);
+  }
+  if (qty > 0 || bonus > 0) {
+    orderCart[key] = { company_name: company, item_name: item, net_price: netP, public_price: pubP, qty, bonus, avail };
+  } else {
+    delete orderCart[key];
+  }
+  const card = document.querySelector(`.item-card[data-key="${CSS.escape(key)}"]`);
+  if (card) card.classList.toggle("selected", Boolean(orderCart[key]));
+  renderOrderCart();
+}
+
+function renderOrderCart() {
+  const box = document.getElementById("ordCartBox");
+  const lines = Object.entries(orderCart);
+  if (lines.length === 0) {
+    box.style.display = "none";
+    return;
+  }
+  box.style.display = "block";
+  document.getElementById("ordCartCount").textContent = fmtInt(lines.length);
+  let grandTotal = 0;
+  document.getElementById("ordCartLines").innerHTML = lines.map(([k, it]) => {
+    const val = it.qty * it.net_price;
+    grandTotal += val;
+    return `<div class="cart-line">
+      <div style="flex:1;">
+        <b>${escHtml(it.item_name)}</b> <span style="font-size:10.5px;color:#64748b;">(${escHtml(it.company_name)})</span>
+        <div style="font-size:11px;color:#065f46;font-weight:700;">العدد: ${fmtInt(it.qty)} | البونص: ${fmtInt(it.bonus)} | القيمة: ${fmtInt(val)}</div>
+      </div>
+      <button type="button" class="cart-rm-btn" onclick="removeFromCart('${escHtml(k)}')">✕</button>
+    </div>`;
+  }).join("");
+  document.getElementById("ordGrandTotalLbl").textContent = fmtInt(grandTotal);
+}
+
+function renderCompanyItemsForOrder() {
+  const company = document.getElementById("ordWarehouse").value || "ALL";
+  const q = normAr(document.getElementById("ordSmartSearch").value || "");
+  const container = document.getElementById("ordItemsContainer");
+
+  const items = (state.products || []).filter(pr => {
+    if (company !== "ALL" && normAr(pr.company_name) !== normAr(company)) return false;
+    if (q && !normAr(pr.item_name + " " + pr.company_name).includes(q)) return false;
+    return true;
+  });
+
+  if (items.length === 0) {
+    container.className = "items-list";
+    container.innerHTML = `<div style="font-size:12.5px;color:#64748b;padding:12px;text-align:center;">لا توجد أصناف مطابقة للبحث أو الشركة المختارة.</div>`;
+    return;
+  }
+
+  container.className = (orderViewMode === "grid") ? "items-grid" : "items-list";
+
+  container.innerHTML = items.map((pr) => {
+    const key = getCartKey(pr.company_name, pr.item_name);
+    const inCart = orderCart[key];
+    const qVal = inCart && inCart.qty > 0 ? inCart.qty : "";
+    const bVal = inCart && inCart.bonus > 0 ? inCart.bonus : "";
+    const avail = pr.has_quota ? Math.min(pr.remaining_qty, pr.stock_qty) : pr.stock_qty;
+    const stockLbl = pr.has_quota
+      ? `المتبقي بالمستودع: ${fmtInt(pr.stock_qty)} | حصتك: ${fmtInt(pr.remaining_qty)}`
+      : `المتبقي بالمستودع: ${fmtInt(pr.stock_qty)}`;
+    const priceHtml = `<div class="price-line">نت: ${fmtInt(pr.net_price || 0)} | عموم: ${fmtInt(pr.public_price || 0)}</div>`;
+    const repOffers = (Array.isArray(pr.offers) ? pr.offers : []).filter(o => o.audience !== 'app');
+    const safeC2 = escHtml(pr.company_name).replace(/'/g, "\\'");
+    const safeI2 = escHtml(pr.item_name).replace(/'/g, "\\'");
+    const safeK2 = escHtml(key).replace(/'/g, "\\'");
+    const offerBadge = repOffers.length > 0
+      ? `<div class="rep-offers-row">${repOffers.map(o => `<button type="button" class="rep-offer-chip ${o.type==='exceptional'?'exc':''}" onclick="applyRepOfferChip('${safeK2}','${safeC2}','${safeI2}',${Number(pr.net_price||0)},${Number(pr.public_price||0)},${Number(avail||0)},${Number(o.qty||0)},${Number(o.bonus||0)})">${o.type==='exceptional'?'🌟 ':'🎁 '}${o.qty}+${o.bonus}</button>`).join("")}</div>`
+      : (pr.offer_text ? `<span class="offer-badge-prominent">🎁 عرض: ${escHtml(pr.offer_text)}</span>` : "");
+
+    const safeC = escHtml(pr.company_name).replace(/'/g, "\\'");
+    const safeI = escHtml(pr.item_name).replace(/'/g, "\\'");
+    const safeK = escHtml(key).replace(/'/g, "\\'");
+    const onInp = `updateCartFromInputs('${safeK}','${safeC}','${safeI}',${Number(pr.net_price||0)},${Number(pr.public_price||0)},${Number(avail||0)}, this.parentElement.querySelector('.q-inp').value, this.parentElement.querySelector('.b-inp').value)`;
+
+    if (orderViewMode === "grid") {
+      const imgBox = pr.image_url
+        ? `<div class="prod-img-box"><img src="${escHtml(pr.image_url)}" alt="${escHtml(pr.item_name)}"></div>`
+        : `<div class="prod-img-box"><span style="font-size:30px;opacity:0.4;">💊</span></div>`;
+      return `<div class="item-card ${inCart ? 'selected' : ''}" data-key="${escHtml(key)}">
+        <div>
+          ${imgBox}
+          <div style="font-size:12.5px;font-weight:800;color:#0f172a;">${escHtml(pr.item_name)}</div>
+          <div style="font-size:10.5px;color:#64748b;">${escHtml(pr.company_name)}</div>
+          ${priceHtml}
+          ${offerBadge ? `<div>${offerBadge}</div>` : ""}
+          <div class="stock-line">${stockLbl}</div>
+        </div>
+        <div>
+          <div class="qty-bon-labels"><span>العدد</span><span>البونص</span></div>
+          <div class="item-inputs" style="margin-top:2px;">
+            <input type="number" min="0" class="q-inp" value="${qVal}" placeholder="0" oninput="${onInp}">
+            <input type="number" min="0" class="b-inp" value="${bVal}" placeholder="0" oninput="${onInp}">
+          </div>
+        </div>
+      </div>`;
+    } else {
+      const thumb = pr.image_url
+        ? `<div class="prod-thumb-sm"><img src="${escHtml(pr.image_url)}" alt="${escHtml(pr.item_name)}"></div>`
+        : `<div class="prod-thumb-sm"><span style="font-size:22px;opacity:0.4;">💊</span></div>`;
+      return `<div class="item-card ${inCart ? 'selected' : ''}" data-key="${escHtml(key)}">
+        <div style="display:flex;gap:8px;align-items:center;">
+          ${thumb}
+          <div style="flex:1;min-width:0;">
+            <div style="font-weight:800;color:#0f172a;font-size:13.5px;">${escHtml(pr.item_name)} <span style="font-size:11px;color:#64748b;font-weight:600;">(${escHtml(pr.company_name)})</span></div>
+            ${priceHtml} ${offerBadge}
+            <div class="stock-line">${stockLbl}</div>
+          </div>
+        </div>
+        <div class="qty-bon-labels"><span>العدد</span><span>البونص</span></div>
+        <div class="item-inputs" style="margin-top:2px;">
+          <input type="number" min="0" class="q-inp" value="${qVal}" placeholder="العدد" oninput="${onInp}">
+          <input type="number" min="0" class="b-inp" value="${bVal}" placeholder="البونص" oninput="${onInp}">
+        </div>
+      </div>`;
+    }
+  }).join("");
+}
+
+async function submitOrder(sendWhatsApp) {
+  if (currentOrderPharmIdx < 0) return;
+  const p = state.pharmacies[currentOrderPharmIdx];
+  const notes = (document.getElementById("ordNotes").value || "").trim();
+  const orderLines = Object.values(orderCart);
+  if (orderLines.length === 0) {
+    alert("أدخل العدد أو البونص لصنف واحد على الأقل أولاً!");
+    return;
+  }
+
+  const allowNegStock = Boolean(state.settings && state.settings.allow_negative_stock);
+  if (!allowNegStock) {
+    for (const ol of orderLines) {
+      if (ol.qty + ol.bonus > ol.avail) {
+        alert(`مجموع العدد والبونص للصنف [${ol.item_name}] (${fmtInt(ol.qty + ol.bonus)}) يتجاوز المتاح (${fmtInt(ol.avail)}).`);
+        return;
+      }
+    }
+  }
+
+  let grandTotal = 0;
+  const companiesUsed = [...new Set(orderLines.map(x => x.company_name).filter(Boolean))];
+  const whLabel = companiesUsed.length === 1 ? companiesUsed[0] : "متعدد الشركات";
+  const textParts = orderLines.map(ol => {
+    grandTotal += (ol.qty * ol.net_price);
+    return `• ${ol.item_name} — العدد: *${fmtInt(ol.qty)}* | البونص: *${fmtInt(ol.bonus)}*`;
+  });
+
+  const itemsText = textParts.join("\n");
+  const ts = localIsoNow();
+
+  state.pendingOrders.push({
+    created_at: ts,
+    region_name: p.region_name,
+    pharmacy_name: p.pharmacy_name,
+    warehouse_name: whLabel,
+    items_text: itemsText,
+    order_lines: orderLines,
+    total_amount: grandTotal,
+    notes: notes
+  });
+
+  // خصم الرصيد العام وحصة المندوب محلياً
+  orderLines.forEach(ol => {
+    const totalOut = ol.qty + ol.bonus;
+    const prod = (state.products || []).find(pr => normAr(pr.company_name) === normAr(ol.company_name) && normAr(pr.item_name) === normAr(ol.item_name));
+    if (prod) {
+      prod.stock_qty = Math.max(0, Number(prod.stock_qty || 0) - totalOut);
+      if (prod.has_quota) prod.remaining_qty = Math.max(0, Number(prod.remaining_qty || 0) - totalOut);
+    }
+  });
+
+  // تفعيل الصيدلية تلقائياً + جميع الصيدليات المرتبطة بمجموعتها محلياً
+  const grpNorm = normAr(p.group_name || "");
+  if (grpNorm) {
+    state.pharmacies.forEach((op, oIdx) => {
+      if (oIdx !== currentOrderPharmIdx && normAr(op.group_name || "") === grpNorm) {
+        op.is_active = true;
+      }
+    });
+  }
+  const prevBal = Number(p.balance || 0);
+  const newBal = prevBal + grandTotal;
+  p.balance = newBal;
+  if (grandTotal > 0) {
+    if (!Array.isArray(p.statement)) p.statement = [];
+    p.statement.push({ d: ts.slice(0, 10), n: 'طلبية جديدة', db: grandTotal, cr: 0, b: newBal });
+    if (p.statement.length > 20) p.statement = p.statement.slice(-20);
+  }
+
+  modifyPharm(currentOrderPharmIdx, { is_active: true, visited: true, visit_timestamp: ts, notes: notes || p.notes }, true);
+  closeOrderModalForce();
+
+  let finalOrderNum = state.nextOrderId || 1;
+  state.nextOrderId = finalOrderNum + 1;
+  saveLocalCache();
+
+  // إلزامية المزامنة الفورية بعد إنشاء الفاتورة لضبط الرصيد السابق والحالي بدقة
+  if (navigator.onLine) {
+    showToast("⏳ جاري مزامنة الفاتورة والرصيد مع السيرفر...");
+    window._lastAssignedOrderIds = [];
+    const synced = await syncWithServer(false);
+    if (synced && window._lastAssignedOrderIds && window._lastAssignedOrderIds.length > 0) {
+      finalOrderNum = window._lastAssignedOrderIds[window._lastAssignedOrderIds.length - 1];
+    }
+  } else {
+    alert("⚠️ لا يوجد اتصال بالإنترنت حالياً! تم حفظ الفاتورة محلياً ويجب الضغط على (مزامنة) فور توفر الإنترنت لتحديث الرصيد.");
+  }
+
+  if (sendWhatsApp) {
+    const E_BOX = "\u{1F4E6}";
+    const E_HOSP = "\u{1F3E5}";
+    const E_PIN = "\u{1F4CD}";
+    const E_USER = "\u{1F464}";
+    const E_CLK = "\u{1F552}";
+    const E_LIST = "\u{1F4CB}";
+    const E_MONEY = "\u{1F4B0}";
+    const E_NOTE = "\u{1F4DD}";
+    const msg = `${E_BOX} *طلبية رقم: ${fmtInt(finalOrderNum)}*\n` +
+      `${E_HOSP} *الصيدلية:* ${p.pharmacy_name}\n` +
+      `${E_PIN} *المنطقة:* ${p.region_name}\n` +
+      `${E_USER} *المندوب:* ${state.repName}\n` +
+      `${E_CLK} *التوقيت:* ${ts}\n` +
+      `${E_LIST} *الأصناف المطلوبة:*\n${itemsText}\n` +
+      `${E_MONEY} *الرصيد السابق:* ${fmtInt(prevBal)}\n` +
+      `${E_MONEY} *قيمة الفاتورة الحالية:* *${fmtInt(grandTotal)}*\n` +
+      `${E_MONEY} *الرصيد الإجمالي الحالي:* *${fmtInt(newBal)}*` +
+      (notes ? `\n${E_NOTE} *ملاحظات:* ${notes}` : "");
+    (function openNativeWhatsApp(text) {
+      const a = document.createElement("a");
+      a.href = "whatsapp://send?text=" + encodeURIComponent(text);
+      a.style.display = "none";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    })(msg);
+  }
+}
+
+window.addEventListener("online", () => { updateConnIndicator(); if (state.repName && (Object.keys(state.pendingMap).length > 0 || state.pendingOrders.length > 0 || (state.pendingPayments || []).length > 0)) syncWithServer(false); });
+window.addEventListener("offline", updateConnIndicator);
+
+document.getElementById("devIdTag").textContent = "Device ID: " + getDeviceId();
+if (loadLocalCache()) { document.getElementById("loginScreen").classList.add("hidden"); document.getElementById("appWrapper").classList.add("visible"); applyUiFromState(); if (navigator.onLine) syncWithServer(false); }
+</script>
+
+<script>
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+function getSilentLocation() {
+  return new Promise((resolve) => {
+    if (!navigator.geolocation) return resolve({ lat: '', lng: '' });
+    navigator.geolocation.getCurrentPosition(
+      (pos) => resolve({ lat: pos.coords.latitude.toFixed(6), lng: pos.coords.longitude.toFixed(6) }),
+      () => resolve({ lat: '', lng: '' }),
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 120000 }
+    );
+  });
+}
+
+function calcDistanceMeters(lat1, lon1, lat2, lon2) {
+  const R = 6371000, toRad = (d) => (d * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1), dLon = toRad(lon2 - lon1);
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+  return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+}
+
+async function sortPharmaciesByNearest() {
+  const btn = document.getElementById('btnNearestPharmacies');
+  if (btn) btn.textContent = '⏳ جاري التحديد...';
+  const loc = await getSilentLocation();
+  if (btn) btn.textContent = '📍 الأقرب إليّ';
+  if (!loc.lat || !loc.lng) {
+    showToast('يرجى تفعيل الموقع (GPS) على الهاتف لعرض الصيدليات الأقرب');
+    return;
+  }
+  (state.pharmacies || []).forEach(p => {
+    if (p.gps_lat && p.gps_lng) {
+      p._distance = calcDistanceMeters(Number(loc.lat), Number(loc.lng), Number(p.gps_lat), Number(p.gps_lng));
+    } else {
+      p._distance = 9999999;
+    }
+  });
+  state.pharmacies.sort((a, b) => (a._distance || 9999999) - (b._distance || 9999999));
+  renderList();
+  showToast('تم ترتيب الصيدليات حسب الأقرب لموقعك');
+}
+
+async function openDailyRouteOnMaps() {
+  const btn = document.getElementById('btnDailyRoute');
+  if (btn) btn.textContent = '⏳ تجهيز المسار...';
+  const loc = await getSilentLocation();
+  if (btn) btn.textContent = '🗺️ رسم خط السير';
+
+  const rf = document.getElementById("regionFilter")?.value || "all";
+  const stops = (state.pharmacies || []).filter(p => {
+    if (!p.gps_lat || !p.gps_lng) return false;
+    if (rf !== "all" && (p.region_name || "غير محدد") !== rf) return false;
+    return isRegionAllowedToday(p.region_name || "غير محدد");
+  }).slice(0, 9);
+
+  if (stops.length === 0) {
+    showToast('لا توجد صيدليات بإحداثيات محفوظة بعد — تُحفظ تلقائياً مع أول زيارة');
+    return;
+  }
+  const origin = (loc.lat && loc.lng) ? `${loc.lat},${loc.lng}` : `${stops[0].gps_lat},${stops[0].gps_lng}`;
+  const destination = `${stops[stops.length - 1].gps_lat},${stops[stops.length - 1].gps_lng}`;
+  const waypoints = stops.slice(0, -1).map(p => `${p.gps_lat},${p.gps_lng}`).join('|');
+  let mapsUrl = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(destination)}&travelmode=driving`;
+  if (waypoints) mapsUrl += `&waypoints=${encodeURIComponent(waypoints)}`;
+  window.open(mapsUrl, '_blank');
+}
+
+
+let currentPayPharmIdx = -1;
+let lastReceiptDataUrl = "";
+let lastReceiptFilename = "سند_قبض.png";
+
+function openPaymentModal(idx) {
+  currentPayPharmIdx = idx;
+  const p = state.pharmacies[idx];
+  if (!p) return;
+  document.getElementById("pmPharmName").textContent = `${p.pharmacy_name} (${p.region_name || ''})`;
+  const prevBal = Number(p.balance || 0);
+  document.getElementById("pmPrevBal").textContent = fmtInt(prevBal);
+  document.getElementById("pmAmount").value = "";
+  document.getElementById("pmNotes").value = "";
+  document.getElementById("pmNewBal").textContent = fmtInt(prevBal);
+  document.getElementById("payFormSection").style.display = "block";
+  document.getElementById("payReceiptSection").style.display = "none";
+  document.getElementById("payModal").style.display = "flex";
+}
+
+function closePaymentModal() {
+  document.getElementById("payModal").style.display = "none";
+}
+
+function updatePayPreviewCalc() {
+  const p = state.pharmacies[currentPayPharmIdx];
+  if (!p) return;
+  const prevBal = Number(p.balance || 0);
+  const amt = Math.max(0, Number(document.getElementById("pmAmount").value || 0));
+  document.getElementById("pmNewBal").textContent = fmtInt(prevBal - amt);
+}
+
+function generateReceiptCanvasImage(info) {
+  const cv = document.createElement("canvas");
+  cv.width = 720;
+  cv.height = 860;
+  const ctx = cv.getContext("2d");
+
+  // White card background
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, cv.width, cv.height);
+
+  // Outer border
+  ctx.strokeStyle = "#0f172a";
+  ctx.lineWidth = 6;
+  ctx.strokeRect(18, 18, cv.width - 36, cv.height - 36);
+
+  // Header band
+  ctx.fillStyle = "#0f172a";
+  ctx.fillRect(18, 18, cv.width - 36, 130);
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 34px Tahoma, Arial, sans-serif";
+  ctx.fillText(info.warehouseName || "مستودع نوفاميد للأدوية", cv.width / 2, 74);
+
+  ctx.fillStyle = "#38bdf8";
+  ctx.font = "bold 24px Tahoma, Arial, sans-serif";
+  ctx.fillText(`سند قبض رقم #${info.receiptId}`, cv.width / 2, 122);
+
+  // Details box
+  ctx.textAlign = "right";
+  const rightX = cv.width - 54;
+  let y = 205;
+
+  function drawLine(label, value, valColor = "#0f172a", isBold = false) {
+    ctx.fillStyle = "#64748b";
+    ctx.font = "bold 22px Tahoma, Arial, sans-serif";
+    ctx.textAlign = "right";
+    ctx.fillText(label, rightX, y);
+
+    ctx.fillStyle = valColor;
+    ctx.font = (isBold ? "bold 26px" : "bold 23px") + " Tahoma, Arial, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(String(value), 54, y);
+
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(50, y + 18);
+    ctx.lineTo(cv.width - 50, y + 18);
+    ctx.stroke();
+    y += 64;
+  }
+
+  drawLine("التاريخ والوقت:", info.dateStr);
+  drawLine("اسم الصيدلية:", info.pharmacyName, "#0f172a", true);
+  drawLine("المنطقة:", info.regionName || "—");
+  drawLine("اسم المندوب:", info.repName);
+
+  // Highlighted financial section
+  y += 10;
+  drawLine("الرصيد السابق:", fmtInt(info.prevBalance), "#dc2626", true);
+
+  // Paid amount green box
+  ctx.fillStyle = "#ecfdf5";
+  ctx.fillRect(46, y - 38, cv.width - 92, 64);
+  ctx.strokeStyle = "#059669";
+  ctx.lineWidth = 3;
+  ctx.strokeRect(46, y - 38, cv.width - 92, 64);
+  ctx.fillStyle = "#065f46";
+  ctx.font = "bold 25px Tahoma, Arial, sans-serif";
+  ctx.textAlign = "right";
+  ctx.fillText("المبلغ المدفوع:", rightX - 10, y + 4);
+  ctx.textAlign = "left";
+  ctx.font = "bold 30px Tahoma, Arial, sans-serif";
+  ctx.fillText(fmtInt(info.amount), 64, y + 4);
+  y += 76;
+
+  drawLine("الرصيد الحالي المتبقي:", fmtInt(info.newBalance), "#0369a1", true);
+
+  if (info.notes) {
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#334155";
+    ctx.font = "20px Tahoma, Arial, sans-serif";
+    ctx.fillText("ملاحظات: " + info.notes, rightX, y);
+    y += 40;
+  }
+
+  // Footer
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "18px Tahoma, Arial, sans-serif";
+  ctx.fillText("سند قبض إلكتروني معتمد — لا يمكن تعديله من الموبايل", cv.width / 2, cv.height - 72);
+  ctx.fillStyle = "#cbd5e1";
+  ctx.font = "15px Tahoma, Arial, sans-serif";
+  ctx.fillText("شركة ISC للحلول البرمجية", cv.width / 2, cv.height - 38);
+
+  return cv.toDataURL("image/png");
+}
+
+async function confirmSavePayment() {
+  const p = state.pharmacies[currentPayPharmIdx];
+  if (!p) return;
+  const amt = Number(document.getElementById("pmAmount").value || 0);
+  const notes = (document.getElementById("pmNotes").value || "").trim();
+  if (amt <= 0) { alert("يرجى إدخال مبلغ صحيح أكبر من الصفر"); return; }
+  if (!confirm(`تأكيد تثبيت دفعة بمبلغ [${fmtInt(amt)}] من صيدلية [${p.pharmacy_name}]؟
+(لا يمكن تعديلها أو حذفها بعد التثبيت)`)) return;
+
+  const btn = document.getElementById("btnConfirmPay");
+  btn.disabled = true;
+  btn.textContent = "⏳ جاري التثبيت والمزامنة...";
+
+  const prevBal = Number(p.balance || 0);
+  const newBal = prevBal - amt;
+  const nowStr = localIsoNow();
+
+  if (!Array.isArray(state.pendingPayments)) state.pendingPayments = [];
+  state.pendingPayments.push({
+    created_at: nowStr,
+    pharmacy_name: p.pharmacy_name,
+    region_name: p.region_name || "",
+    amount: amt,
+    notes: notes
+  });
+
+  // خصم فوري من الرصيد المحلي وإضافة الحركة لكشف الحساب المحلي
+  p.balance = newBal;
+  if (!Array.isArray(p.statement)) p.statement = [];
+  p.statement.push({ d: nowStr.slice(0, 10), n: notes ? ('سند قبض - ' + notes) : 'سند قبض', db: 0, cr: amt, b: newBal });
+  if (p.statement.length > 20) p.statement = p.statement.slice(-20);
+  saveLocalCache();
+  renderList();
+
+  // مزامنة فورية قبل أي فاتورة جديدة
+  const synced = await syncWithServer(false);
+  const assignedId = (synced && window._lastAssignedPaymentIds && window._lastAssignedPaymentIds.length > 0)
+    ? window._lastAssignedPaymentIds[window._lastAssignedPaymentIds.length - 1]
+    : (state.nextPaymentId || 1);
+
+  lastReceiptDataUrl = generateReceiptCanvasImage({
+    warehouseName: state.settings.warehouse_name || "مستودع نوفاميد للأدوية",
+    receiptId: assignedId,
+    dateStr: nowStr,
+    pharmacyName: p.pharmacy_name,
+    regionName: p.region_name || "",
+    repName: state.repName,
+    prevBalance: prevBal,
+    amount: amt,
+    newBalance: newBal,
+    notes: notes
+  });
+  lastReceiptFilename = `سند_قبض_${assignedId}_${p.pharmacy_name}.png`;
+
+  document.getElementById("receiptImgPreview").src = lastReceiptDataUrl;
+  document.getElementById("payFormSection").style.display = "none";
+  document.getElementById("payReceiptSection").style.display = "block";
+  btn.disabled = false;
+  btn.textContent = "💾 تثبيت الدفعة وإصدار صورة سند القبض";
+}
+
+function downloadReceiptImage() {
+  if (!lastReceiptDataUrl) return;
+  const a = document.createElement("a");
+  a.href = lastReceiptDataUrl;
+  a.download = lastReceiptFilename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+async function shareReceiptImage() {
+  if (!lastReceiptDataUrl) return;
+  try {
+    const res = await fetch(lastReceiptDataUrl);
+    const blob = await res.blob();
+    const file = new File([blob], lastReceiptFilename, { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: "سند قبض", text: "صورة سند القبض الإلكتروني" });
+      return;
+    }
+  } catch (e) {}
+  downloadReceiptImage();
+  showToast("تم حفظ صورة السند — يمكنك إرسالها مباشرة عبر واتساب");
+}
+
+
+let currentStmtPharmIdx = -1;
+
+async function openStatementModal(idx) {
+  currentStmtPharmIdx = idx;
+  const p = state.pharmacies[idx];
+  if (!p) return;
+  document.getElementById("smPharmName").textContent = p.pharmacy_name || "";
+  document.getElementById("smRegionName").textContent = p.region_name || "";
+  const bal = Number(p.balance || 0);
+  const balEl = document.getElementById("smCurrBal");
+  balEl.textContent = bal === 0 ? "0 ل.س (خالص)" : (fmtInt(Math.abs(bal)) + " ل.س " + (bal > 0 ? "(عليه)" : "(له)"));
+  balEl.style.color = bal > 0 ? "#dc2626" : (bal < 0 ? "#059669" : "#0f172a");
+
+  const tb = document.getElementById("smTbody");
+  tb.innerHTML = `<tr><td colspan="5" style="padding:18px;color:#0284c7;font-weight:800;">⏳ جاري تحميل كشف الحساب الكامل من بداية السنة...</td></tr>`;
+  document.getElementById("stmtModal").style.display = "flex";
+
+  const renderStmtRows = (rows) => {
+    if (!rows || rows.length === 0) {
+      tb.innerHTML = `<tr><td colspan="5" style="padding:18px;color:#64748b;font-weight:700;">لا توجد فواتير أو دفعات مسجلة لهذه الصيدلية في السنة الحالية.</td></tr>`;
+    } else {
+      tb.innerHTML = rows.map(r => {
+        const dbv = Number(r.db || 0), crv = Number(r.cr || 0), bv = Number(r.b || 0);
+        return `<tr style="${crv > 0 ? 'background:#ecfdf5;' : ''}">
+          <td style="direction:ltr;font-size:10.5px;color:#475569;">${escHtml(r.d || '')}</td>
+          <td class="note-col">${escHtml(r.n || '—')}</td>
+          <td style="color:#dc2626;font-weight:800;">${dbv > 0 ? fmtInt(dbv) : '—'}</td>
+          <td style="color:#059669;font-weight:800;">${crv > 0 ? fmtInt(crv) : '—'}</td>
+          <td style="font-weight:900;color:#0f172a;">${fmtInt(bv)}</td>
+        </tr>`;
+      }).join("");
+    }
+  };
+
+  if (navigator.onLine) {
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "rep_get_statement",
+          rep_name: state.repName,
+          password: state.password,
+          pharmacy_name: p.pharmacy_name,
+          year: String(getEffectiveDate().getFullYear())
+        })
+      });
+      const data = await res.json();
+      if (data.ok && Array.isArray(data.entries)) {
+        p.statement = data.entries;
+        if (data.current_balance !== undefined) {
+          p.balance = Number(data.current_balance);
+          const nb = p.balance;
+          balEl.textContent = nb === 0 ? "0 ل.س (خالص)" : (fmtInt(Math.abs(nb)) + " ل.س " + (nb > 0 ? "(عليه)" : "(له)"));
+          balEl.style.color = nb > 0 ? "#dc2626" : (nb < 0 ? "#059669" : "#0f172a");
+        }
+        saveLocalCache();
+        renderStmtRows(p.statement);
+        return;
+      }
+    } catch (e) {}
+  }
+  renderStmtRows(Array.isArray(p.statement) ? p.statement : []);
+}
+
+function closeStatementModal() {
+  document.getElementById("stmtModal").style.display = "none";
+}
+
+function generateStatementCanvasImage(p) {
+  const rows = Array.isArray(p.statement) ? p.statement.slice(-60) : [];
+  const rowH = 42;
+  const cv = document.createElement("canvas");
+  cv.width = 760;
+  cv.height = Math.max(420, 290 + rows.length * rowH + 110);
+  const ctx = cv.getContext("2d");
+
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.strokeStyle = "#0f172a";
+  ctx.lineWidth = 5;
+  ctx.strokeRect(14, 14, cv.width - 28, cv.height - 28);
+
+  // Header
+  ctx.fillStyle = "#0f172a";
+  ctx.fillRect(14, 14, cv.width - 28, 110);
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 30px Tahoma, Arial, sans-serif";
+  ctx.fillText(state.settings.warehouse_name || "مستودع نوفاميد للأدوية", cv.width / 2, 62);
+  ctx.fillStyle = "#38bdf8";
+  ctx.font = "bold 20px Tahoma, Arial, sans-serif";
+  ctx.fillText("كشف حساب صيدلية (من بداية السنة حتى اليوم)", cv.width / 2, 102);
+
+  // Meta bar
+  const bal = Number(p.balance || 0);
+  const balTxt = bal === 0 ? "0 (خالص)" : (fmtInt(Math.abs(bal)) + (bal > 0 ? " (عليه)" : " (له)"));
+  ctx.fillStyle = "#f8fafc";
+  ctx.fillRect(28, 138, cv.width - 56, 74);
+  ctx.strokeStyle = "#cbd5e1";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(28, 138, cv.width - 56, 74);
+
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#0f172a";
+  ctx.font = "bold 20px Tahoma, Arial, sans-serif";
+  ctx.fillText("الصيدلية: " + (p.pharmacy_name || ""), cv.width - 42, 168);
+  ctx.font = "17px Tahoma, Arial, sans-serif";
+  ctx.fillStyle = "#475569";
+  ctx.fillText("المنطقة: " + (p.region_name || "") + "  |  المندوب: " + (state.repName || ""), cv.width - 42, 198);
+
+  ctx.textAlign = "left";
+  ctx.fillStyle = bal > 0 ? "#dc2626" : "#059669";
+  ctx.font = "bold 22px Tahoma, Arial, sans-serif";
+  ctx.fillText("الرصيد: " + balTxt, 42, 182);
+
+  // Table header
+  let y = 230;
+  ctx.fillStyle = "#1e293b";
+  ctx.fillRect(28, y, cv.width - 56, 40);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 17px Tahoma, Arial, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("التاريخ", 665, y + 26);
+  ctx.fillText("البيان", 460, y + 26);
+  ctx.fillText("مدين", 285, y + 26);
+  ctx.fillText("دائن", 190, y + 26);
+  ctx.fillText("الرصيد", 85, y + 26);
+  y += 40;
+
+  if (rows.length === 0) {
+    ctx.fillStyle = "#64748b";
+    ctx.font = "bold 18px Tahoma, Arial, sans-serif";
+    ctx.fillText("لا توجد حركات مسجلة حالياً", cv.width / 2, y + 40);
+  } else {
+    rows.forEach((r, idx) => {
+      const dbv = Number(r.db || 0), crv = Number(r.cr || 0), bv = Number(r.b || 0);
+      ctx.fillStyle = crv > 0 ? "#ecfdf5" : (idx % 2 === 1 ? "#f8fafc" : "#ffffff");
+      ctx.fillRect(28, y, cv.width - 56, rowH);
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(28, y + rowH); ctx.lineTo(cv.width - 28, y + rowH); ctx.stroke();
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#475569";
+      ctx.font = "15px Consolas, Arial, sans-serif";
+      ctx.fillText(String(r.d || ""), 665, y + 26);
+
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 15px Tahoma, Arial, sans-serif";
+      const noteStr = String(r.n || "—");
+      ctx.fillText(noteStr.length > 26 ? noteStr.slice(0, 26) + "…" : noteStr, 595, y + 26);
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#dc2626";
+      ctx.font = "bold 16px Tahoma, Arial, sans-serif";
+      ctx.fillText(dbv > 0 ? fmtInt(dbv) : "—", 285, y + 26);
+
+      ctx.fillStyle = "#059669";
+      ctx.fillText(crv > 0 ? fmtInt(crv) : "—", 190, y + 26);
+
+      ctx.fillStyle = "#0f172a";
+      ctx.fillText(fmtInt(bv), 85, y + 26);
+      y += rowH;
+    });
+  }
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "15px Tahoma, Arial, sans-serif";
+  ctx.fillText("تاريخ الإصدار: " + localIsoNow() + "  —  شركة ISC للحلول البرمجية", cv.width / 2, cv.height - 34);
+  return cv.toDataURL("image/png");
+}
+
+async function shareStatementImage(useShare) {
+  const p = state.pharmacies[currentStmtPharmIdx];
+  if (!p) return;
+  const dataUrl = generateStatementCanvasImage(p);
+  const fname = `كشف_حساب_${p.pharmacy_name || 'صيدلية'}.png`;
+  if (useShare) {
+    try {
+      const res = await fetch(dataUrl);
+      const blob = await res.blob();
+      const file = new File([blob], fname, { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: "كشف حساب صيدلية", text: `كشف حساب صيدلية ${p.pharmacy_name}` });
+        return;
+      }
+    } catch (e) {}
+  }
+  const a = document.createElement("a");
+  a.href = dataUrl;
+  a.download = fname;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  showToast("تم حفظ صورة كشف الحساب");
+}
+
+
+function canvasToPdfBlob(canvas) {
+  const jpegDataUrl = canvas.toDataURL("image/jpeg", 0.92);
+  const binStr = atob(jpegDataUrl.split(",")[1]);
+  const imgBytes = new Uint8Array(binStr.length);
+  for (let i = 0; i < binStr.length; i++) imgBytes[i] = binStr.charCodeAt(i);
+
+  const imgW = canvas.width;
+  const imgH = canvas.height;
+  // A4 width = 595.28pt, fit height proportionally
+  const pdfW = 595.28;
+  const pdfH = Math.max(420, (imgH / imgW) * pdfW);
+
+  const enc = new TextEncoder();
+  const chunks = [];
+  const offsets = [];
+  let pos = 0;
+
+  function pushStr(s) { const b = enc.encode(s); chunks.push(b); pos += b.length; }
+  function pushBytes(b) { chunks.push(b); pos += b.length; }
+
+  pushStr("%PDF-1.4\n");
+
+  offsets.push(pos);
+  pushStr("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+
+  offsets.push(pos);
+  pushStr("2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
+
+  offsets.push(pos);
+  pushStr(`3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pdfW.toFixed(2)} ${pdfH.toFixed(2)}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`);
+
+  offsets.push(pos);
+  pushStr(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${imgW} /Height ${imgH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imgBytes.length} >>\nstream\n`);
+  pushBytes(imgBytes);
+  pushStr("\nendstream\nendobj\n");
+
+  const contentStream = `q\n${pdfW.toFixed(2)} 0 0 ${pdfH.toFixed(2)} 0 0 cm\n/Im0 Do\nQ\n`;
+  offsets.push(pos);
+  pushStr(`5 0 obj\n<< /Length ${contentStream.length} >>\nstream\n${contentStream}endstream\nendobj\n`);
+
+  const xrefPos = pos;
+  pushStr(`xref\n0 6\n0000000000 65535 f \n`);
+  offsets.forEach(off => {
+    pushStr(String(off).padStart(10, "0") + " 00000 n \n");
+  });
+  pushStr(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF`);
+
+  return new Blob(chunks, { type: "application/pdf" });
+}
+
+function buildStatementCanvasObj(p) {
+  const rows = Array.isArray(p.statement) ? p.statement.slice(-60) : [];
+  const rowH = 42;
+  const cv = document.createElement("canvas");
+  cv.width = 760;
+  cv.height = Math.max(440, 295 + rows.length * rowH + 110);
+  const ctx = cv.getContext("2d");
+
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.strokeStyle = "#0f172a";
+  ctx.lineWidth = 5;
+  ctx.strokeRect(14, 14, cv.width - 28, cv.height - 28);
+
+  ctx.fillStyle = "#0f172a";
+  ctx.fillRect(14, 14, cv.width - 28, 110);
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 30px Tahoma, Arial, sans-serif";
+  ctx.fillText(state.settings.warehouse_name || "مستودع نوفاميد للأدوية", cv.width / 2, 62);
+  ctx.fillStyle = "#38bdf8";
+  ctx.font = "bold 20px Tahoma, Arial, sans-serif";
+  ctx.fillText("كشف حساب صيدلية (من بداية السنة حتى اليوم)", cv.width / 2, 102);
+
+  const bal = Number(p.balance || 0);
+  const balTxt = bal === 0 ? "0 ل.س (خالص)" : (fmtInt(Math.abs(bal)) + " ل.س " + (bal > 0 ? "(عليه)" : "(له)"));
+  ctx.fillStyle = "#f8fafc";
+  ctx.fillRect(28, 138, cv.width - 56, 74);
+  ctx.strokeStyle = "#cbd5e1";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(28, 138, cv.width - 56, 74);
+
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#0f172a";
+  ctx.font = "bold 20px Tahoma, Arial, sans-serif";
+  ctx.fillText("الصيدلية: " + (p.pharmacy_name || ""), cv.width - 42, 168);
+  ctx.font = "17px Tahoma, Arial, sans-serif";
+  ctx.fillStyle = "#475569";
+  ctx.fillText("المنطقة: " + (p.region_name || "") + "  |  المندوب: " + (state.repName || ""), cv.width - 42, 198);
+
+  ctx.textAlign = "left";
+  ctx.fillStyle = bal > 0 ? "#dc2626" : "#059669";
+  ctx.font = "bold 22px Tahoma, Arial, sans-serif";
+  ctx.fillText("الرصيد: " + balTxt, 42, 182);
+
+  let y = 230;
+  ctx.fillStyle = "#1e293b";
+  ctx.fillRect(28, y, cv.width - 56, 40);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 17px Tahoma, Arial, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("التاريخ", 665, y + 26);
+  ctx.fillText("البيان", 460, y + 26);
+  ctx.fillText("مدين", 285, y + 26);
+  ctx.fillText("دائن", 190, y + 26);
+  ctx.fillText("الرصيد", 85, y + 26);
+  y += 40;
+
+  if (rows.length === 0) {
+    ctx.fillStyle = "#64748b";
+    ctx.font = "bold 18px Tahoma, Arial, sans-serif";
+    ctx.fillText("لا توجد حركات مسجلة في السنة الحالية", cv.width / 2, y + 40);
+  } else {
+    rows.forEach((r, idx) => {
+      const dbv = Number(r.db || 0), crv = Number(r.cr || 0), bv = Number(r.b || 0);
+      ctx.fillStyle = crv > 0 ? "#ecfdf5" : (idx % 2 === 1 ? "#f8fafc" : "#ffffff");
+      ctx.fillRect(28, y, cv.width - 56, rowH);
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(28, y + rowH); ctx.lineTo(cv.width - 28, y + rowH); ctx.stroke();
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#475569";
+      ctx.font = "15px Consolas, Arial, sans-serif";
+      ctx.fillText(String(r.d || ""), 665, y + 26);
+
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold 15px Tahoma, Arial, sans-serif";
+      const noteStr = String(r.n || "—");
+      ctx.fillText(noteStr.length > 26 ? noteStr.slice(0, 26) + "…" : noteStr, 595, y + 26);
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#dc2626";
+      ctx.font = "bold 16px Tahoma, Arial, sans-serif";
+      ctx.fillText(dbv > 0 ? fmtInt(dbv) : "—", 285, y + 26);
+
+      ctx.fillStyle = "#059669";
+      ctx.fillText(crv > 0 ? fmtInt(crv) : "—", 190, y + 26);
+
+      ctx.fillStyle = "#0f172a";
+      ctx.fillText(fmtInt(bv), 85, y + 26);
+      y += rowH;
+    });
+  }
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "15px Tahoma, Arial, sans-serif";
+  ctx.fillText("تاريخ الإصدار: " + localIsoNow() + "  —  شركة ISC للحلول البرمجية", cv.width / 2, cv.height - 34);
+  return cv;
+}
+
+async function shareStatementPdfToWhatsApp() {
+  const p = state.pharmacies[currentStmtPharmIdx];
+  if (!p) return;
+  showToast("⏳ جاري تجهيز ملف PDF للمشاركة عبر واتساب...");
+  const cv = buildStatementCanvasObj(p);
+  const pdfBlob = canvasToPdfBlob(cv);
+  const fname = `كشف_حساب_${(p.pharmacy_name || 'صيدلية').replace(/\s+/g, '_')}.pdf`;
+  const pdfFile = new File([pdfBlob], fname, { type: "application/pdf" });
+
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+      await navigator.share({
+        files: [pdfFile],
+        title: `كشف حساب ${p.pharmacy_name}`,
+        text: `كشف حساب صيدلية ${p.pharmacy_name} — ${state.settings.warehouse_name || ''}`
+      });
+      return;
+    }
+  } catch (e) {}
+
+  // Fallback: download PDF directly
+  const url = URL.createObjectURL(pdfBlob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = fname;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+  showToast("تم تحميل ملف PDF — اختر واتساب لإرساله للصيدلي");
+}
+
+
+function applyRepOfferChip(key, comp, item, netP, pubP, avail, oQty, oBon) {
+  const cur = orderCart[key];
+  const nextQty = (cur && Number(cur.qty || 0) > 0) ? (Number(cur.qty) + oQty) : oQty;
+  const nextBon = (cur && Number(cur.bonus || 0) > 0) ? (Number(cur.bonus) + oBon) : oBon;
+  updateCartFromInputs(key, comp, item, netP, pubP, avail, nextQty, nextBon);
+  renderCompanyItemsForOrder();
+}
+
+
+const REP_APP_VERSION = "23.0";
+function cmpVerRep(a, b) {
+  const pa = String(a||"0").replace(/[^\d.]/g,"").split(".").map(Number);
+  const pb = String(b||"0").replace(/[^\d.]/g,"").split(".").map(Number);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    if ((pa[i]||0) > (pb[i]||0)) return 1;
+    if ((pa[i]||0) < (pb[i]||0)) return -1;
+  }
+  return 0;
+}
+function checkRepAppUpdate(u) {
+  if (!u || !u.rep_ver) return;
+  if (cmpVerRep(u.rep_ver, REP_APP_VERSION) > 0) {
+    const isF = Boolean(u.rep_force);
+    document.getElementById("rfuTitle").textContent = isF ? "⚠️ تحديث إجباري مطلوب لتطبيق المندوبين" : "🚀 يتوفر تحديث جديد لتطبيق المندوبين";
+    document.getElementById("rfuVer").textContent = `إصدارك الحالي: ${REP_APP_VERSION} ← الإصدار المطلوب: ${u.rep_ver}`;
+    document.getElementById("rfuNotes").textContent = u.rep_notes || "يرجى التحديث للاستفادة من الميزات والإصلاحات الجديدة.";
+    const ab = document.getElementById("rfuApkBtn");
+    if (u.rep_apk_url && String(u.rep_apk_url).trim().startsWith("http")) { ab.href = String(u.rep_apk_url).trim(); ab.style.display = "block"; }
+    else ab.style.display = "none";
+    document.getElementById("rfuSkipBtn").style.display = isF ? "none" : "block";
+    document.getElementById("repForceUpdateModal").style.display = "flex";
+  }
+}
+
+
+// V23: Smart iOS/Android update modal adaptation
+(function(){
+  const isIosRep = /iPad|iPhone|iPod/i.test(navigator.userAgent || "") || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (isIosRep && typeof checkRepAppUpdate === "function") {
+    const _origChk = checkRepAppUpdate;
+    checkRepAppUpdate = function(u) {
+      _origChk(u);
+      const b = document.getElementById("repFuApkLink");
+      if (b) b.style.display = "none";
+    };
+  }
+})();
+
+</script>
+
+<div id="repForceUpdateModal" style="display:none;position:fixed;inset:0;z-index:9999;background:linear-gradient(145deg,#0b1120,#172554);color:#fff;align-items:center;justify-content:center;padding:18px;">
+  <div style="width:100%;max-width:410px;background:#131c31;border:2px solid #d4af37;border-radius:18px;padding:22px 18px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.5);">
+    <div style="font-size:40px;margin-bottom:6px;">🚀</div>
+    <h3 id="rfuTitle" style="margin:0 0 6px 0;color:#fde047;font-size:18px;">تحديث جديد لتطبيق المندوبين</h3>
+    <div id="rfuVer" style="font-size:12px;color:#93c5fd;font-weight:800;margin-bottom:10px;"></div>
+    <div id="rfuNotes" style="background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.16);border-radius:10px;padding:11px;text-align:right;font-size:12.5px;line-height:1.75;white-space:pre-wrap;margin-bottom:14px;max-height:200px;overflow:auto;"></div>
+    <a id="rfuApkBtn" href="#" target="_blank" style="display:none;width:100%;background:#059669;color:#fff;text-decoration:none;padding:12px;border-radius:10px;font-weight:900;margin-bottom:8px;">⬇️ تحميل وتثبيت التحديث الجديد (APK)</a>
+    <button onclick="window.location.replace(window.location.href.split('?')[0]+'?v='+Date.now())" style="width:100%;background:#d97706;color:#fff;border:none;padding:11px;border-radius:10px;font-weight:900;font-family:inherit;cursor:pointer;margin-bottom:8px;">🔄 تحديث الآن</button>
+    <button id="rfuSkipBtn" onclick="document.getElementById('repForceUpdateModal').style.display='none'" style="display:none;width:100%;background:#334155;color:#fff;border:none;padding:9px;border-radius:10px;font-weight:800;font-family:inherit;cursor:pointer;">تخطي الآن</button>
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,49 @@
+{
+  "id": "/ISC-Talab/index.html",
+  "name": "شركة ISC التجارية — الزيارات اليومية",
+  "short_name": "ISC الزيارات",
+  "description": "نظام الزيارات اليومية والطلبيات للمندوبين — شركة ISC التجارية",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "https://saadeldeinisc-ai.github.io/ISC-Talab/index.html",
+  "scope": "https://saadeldeinisc-ai.github.io/ISC-Talab/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "categories": [
+    "business",
+    "medical",
+    "shopping"
+  ],
+  "icons": [
+    {
+      "src": "https://saadeldeinisc-ai.github.io/ISC-Talab/icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://saadeldeinisc-ai.github.io/ISC-Talab/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://saadeldeinisc-ai.github.io/ISC-Talab/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://saadeldeinisc-ai.github.io/ISC-Talab/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
